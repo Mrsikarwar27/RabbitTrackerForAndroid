@@ -113,7 +113,7 @@ fun CalendarScreen(
             .verticalScroll(rememberScrollState())
     ) {
         TopBar(title = "Calendar", userName = userName, userPhotoPath = userPhotoPath, onProfileClick = onNavigateToSettings)
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(16.dp))
 
         // Month bar
         Card(
@@ -121,13 +121,13 @@ fun CalendarScreen(
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
             shape = MaterialTheme.shapes.medium
         ) {
-            Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = { monthOffset-- }) {
                     Icon(imageVector = Icons.Rounded.ChevronLeft, contentDescription = "Prev", tint = MaterialTheme.colorScheme.onSurface)
                 }
                 Spacer(modifier = Modifier.weight(1f))
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(imageVector = Icons.Rounded.CalendarToday, contentDescription = "Calendar", tint = primaryColor, modifier = Modifier.size(22.dp))
+                    Icon(imageVector = Icons.Rounded.CalendarToday, contentDescription = "Calendar", tint = primaryColor, modifier = Modifier.size(20.dp))
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(monthFormat.format(monthDate), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
                 }
@@ -137,23 +137,25 @@ fun CalendarScreen(
                 }
             }
         }
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(16.dp))
 
-        // Calendar grid
+        // Calendar grid (full width 7 columns)
         Card(
             modifier = Modifier.fillMaxWidth(),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
             shape = MaterialTheme.shapes.medium
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun").forEach { d ->
-                        Text(d, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                            Text(d, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
                     }
                 }
                 Spacer(modifier = Modifier.height(8.dp))
                 monthGrid.forEach { week ->
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         week.forEach { cellDate ->
                             val dateKey = dateFormat.format(cellDate)
                             val isCurrentMonth = cellDate.month == monthDate.month
@@ -168,7 +170,7 @@ fun CalendarScreen(
                                 modifier = Modifier
                                     .weight(1f)
                                     .aspectRatio(1f)
-                                    .padding(2.dp)
+                                    .padding(4.dp)
                                     .clip(MaterialTheme.shapes.small)
                                     .background(bg)
                                     .clickable { selectedDate = dateKey },
@@ -190,7 +192,7 @@ fun CalendarScreen(
                 }
             }
         }
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(16.dp))
 
         // Selected-day banner
         Card(
@@ -198,7 +200,7 @@ fun CalendarScreen(
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
             shape = MaterialTheme.shapes.medium
         ) {
-            Row(modifier = Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
                     Box(modifier = Modifier.size(10.dp).clip(CircleShape).background(primaryColor))
                     Spacer(modifier = Modifier.width(8.dp))
@@ -220,7 +222,7 @@ fun CalendarScreen(
                 }
             }
         }
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(16.dp))
 
         // Habit list or 56dp FAB
         if (habits.isEmpty()) {
@@ -252,9 +254,9 @@ fun CalendarScreen(
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
                     shape = MaterialTheme.shapes.medium
                 ) {
-                    Row(modifier = Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                         Box(
-                            modifier = Modifier.size(36.dp).clip(MaterialTheme.shapes.small).background(habitAccent(habit.colorAccent)).padding(8.dp),
+                            modifier = Modifier.size(40.dp).clip(MaterialTheme.shapes.small).background(habitAccent(habit.colorAccent)).padding(8.dp),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(habitIcon(habit.iconName), contentDescription = habit.name, tint = primaryColor, modifier = Modifier.size(20.dp))
@@ -281,7 +283,7 @@ fun CalendarScreen(
                 Spacer(modifier = Modifier.height(8.dp))
             }
         }
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(16.dp))
 
         // Saved Day Note card
         Card(
@@ -293,7 +295,7 @@ fun CalendarScreen(
                 Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(imageVector = Icons.Rounded.NoteAdd, contentDescription = "Note", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
-                        Spacer(modifier = Modifier.width(6.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
                         Text("SAVED DAY NOTE", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
@@ -314,6 +316,7 @@ fun CalendarScreen(
                 )
             }
         }
-        Spacer(modifier = Modifier.height(88.dp))
+        // Bottom spacer clearing floating bottom bar
+        Spacer(modifier = Modifier.height(110.dp))
     }
 }

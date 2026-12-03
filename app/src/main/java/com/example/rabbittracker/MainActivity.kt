@@ -17,7 +17,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -25,7 +27,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.rabbittracker.ui.AppNavigation
 import com.example.rabbittracker.ui.HabitViewModel
-import com.example.rabbittracker.ui.components.BottomNav
+import com.example.rabbittracker.ui.components.GlassBottomBar
 import com.example.rabbittracker.ui.components.Screen
 import com.example.rabbittracker.ui.theme.RabbitTrackerTheme
 
@@ -69,52 +71,59 @@ class MainActivity : ComponentActivity() {
                     }
                 }
 
-                Scaffold(
-                    modifier = Modifier.fillMaxSize(),
-                    bottomBar = {
-                        BottomNav(
-                            currentRoute = currentRoute,
-                            onNavigate = navigateToTab
-                        )
-                    },
-                    floatingActionButton = {
-                        val showFab = currentRoute == Screen.Today.route ||
-                            currentRoute == Screen.Habits.route
-                        if (showFab) {
-                            ExtendedFloatingActionButton(
-                                onClick = {
-                                    navController.navigate("create_habit") {
-                                        launchSingleTop = true
-                                    }
-                                },
-                                text = {
-                                    Text(
-                                        text = "New Habit",
-                                        style = MaterialTheme.typography.labelLarge,
-                                        color = MaterialTheme.colorScheme.onPrimaryContainer
-                                    )
-                                },
-                                icon = {
-                                    Icon(
-                                        imageVector = Icons.Rounded.Add,
-                                        contentDescription = "New habit",
-                                        tint = MaterialTheme.colorScheme.onPrimaryContainer
-                                    )
-                                },
-                                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                                shape = FloatingActionButtonDefaults.extendedFabShape
+                Box(modifier = Modifier.fillMaxSize()) {
+                    Scaffold(
+                        modifier = Modifier.fillMaxSize(),
+                        containerColor = MaterialTheme.colorScheme.background,
+                        floatingActionButton = {
+                            val showFab = currentRoute == Screen.Today.route ||
+                                    currentRoute == Screen.Habits.route
+                            if (showFab) {
+                                ExtendedFloatingActionButton(
+                                    onClick = {
+                                        navController.navigate("create_habit") {
+                                            launchSingleTop = true
+                                        }
+                                    },
+                                    modifier = Modifier.padding(bottom = 80.dp),
+                                    text = {
+                                        Text(
+                                            text = "New Habit",
+                                            style = MaterialTheme.typography.labelLarge,
+                                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                                        )
+                                    },
+                                    icon = {
+                                        Icon(
+                                            imageVector = Icons.Rounded.Add,
+                                            contentDescription = "New habit",
+                                            tint = MaterialTheme.colorScheme.onPrimaryContainer
+                                        )
+                                    },
+                                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                    shape = FloatingActionButtonDefaults.extendedFabShape
+                                )
+                            }
+                        }
+                    ) { innerPadding ->
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(innerPadding)
+                        ) {
+                            AppNavigation(
+                                navController = navController,
+                                viewModel = habitViewModel
                             )
                         }
                     }
-                ) { innerPadding ->
+
                     Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(innerPadding)
+                        modifier = Modifier.align(Alignment.BottomCenter)
                     ) {
-                        AppNavigation(
-                            navController = navController,
-                            viewModel = habitViewModel
+                        GlassBottomBar(
+                            currentRoute = currentRoute,
+                            onNavigate = navigateToTab
                         )
                     }
                 }

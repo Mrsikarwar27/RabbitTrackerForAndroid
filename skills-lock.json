@@ -1,0 +1,166 @@
+{
+  "skills": {
+    "android-benchmark-comparison": {
+      "commit": "456c260e16029b992e237f291aed913066d4a496",
+      "computedHash": "6b9fd4c90515c09b59bedf1fafd30c7cd369ad5779c3ae1af8bb9aae9a91a34a",
+      "skillPath": "skills/android-benchmark-comparison/SKILL.md",
+      "source": "chrisbanes/skills",
+      "sourceType": "github"
+    },
+    "changelog": {
+      "commit": "456c260e16029b992e237f291aed913066d4a496",
+      "computedHash": "1fd891513112bc40f678d55f9f48119c80703172d937d959b38d9698877502d5",
+      "skillPath": "skills/changelog/SKILL.md",
+      "source": "chrisbanes/skills",
+      "sourceType": "github"
+    },
+    "compose-animations": {
+      "commit": "456c260e16029b992e237f291aed913066d4a496",
+      "computedHash": "68acb77046efe5c8f1006e0466963a694b026ba16086a0ef54f87266b9f81f30",
+      "skillPath": "skills/compose-animations/SKILL.md",
+      "source": "chrisbanes/skills",
+      "sourceType": "github"
+    },
+    "compose-component-design": {
+      "commit": "456c260e16029b992e237f291aed913066d4a496",
+      "computedHash": "834339beb676fb17e6c99ce69418314b9bbb7bc6f071c5bd8293fb414431747a",
+      "skillPath": "skills/compose-component-design/SKILL.md",
+      "source": "chrisbanes/skills",
+      "sourceType": "github"
+    },
+    "compose-focus-navigation": {
+      "commit": "456c260e16029b992e237f291aed913066d4a496",
+      "computedHash": "31141e38ee9db34b03bae13ab9f24f54ae617002559b2ce5b150ef2a3433a681",
+      "skillPath": "skills/compose-focus-navigation/SKILL.md",
+      "source": "chrisbanes/skills",
+      "sourceType": "github"
+    },
+    "compose-performance": {
+      "commit": "456c260e16029b992e237f291aed913066d4a496",
+      "computedHash": "53a13cc44aa7f053e18527c4a0a4ff735fcd2206e788cc57bbfc477d88d4feda",
+      "skillPath": "skills/compose-performance/SKILL.md",
+      "source": "chrisbanes/skills",
+      "sourceType": "github"
+    },
+    "compose-state-and-effects": {
+      "commit": "456c260e16029b992e237f291aed913066d4a496",
+      "computedHash": "014876335d01bf3f04966a1d9e1e955cfb0eeb76985a6e0821f416aa405d674b",
+      "skillPath": "skills/compose-state-and-effects/SKILL.md",
+      "source": "chrisbanes/skills",
+      "sourceType": "github"
+    },
+    "compose-ui-testing-patterns": {
+      "commit": "456c260e16029b992e237f291aed913066d4a496",
+      "computedHash": "d911498e40a69ad9eed2d16d53efba5ae6ccc73b972de6dc2bd181403cd1f998",
+      "skillPath": "skills/compose-ui-testing-patterns/SKILL.md",
+      "source": "chrisbanes/skills",
+      "sourceType": "github"
+    },
+    "deliver-issue": {
+      "commit": "456c260e16029b992e237f291aed913066d4a496",
+      "computedHash": "4da05ced18b98e2335e461e1dd86740864a324466f5fd6fcdeb172f9c1445003",
+      "skillPath": "skills/deliver-issue/SKILL.md",
+      "source": "chrisbanes/skills",
+      "sourceType": "github"
+    },
+    "gradle-run": {
+      "commit": "456c260e16029b992e237f291aed913066d4a496",
+      "computedHash": "01ef62ee590ce73e9ffc61f5302602242171410e5715ebb9565d1368ea924fa6",
+      "skillPath": "skills/gradle-run/SKILL.md",
+      "source": "chrisbanes/skills",
+      "sourceType": "github"
+    },
+    "grounded-writing": {
+      "commit": "456c260e16029b992e237f291aed913066d4a496",
+      "computedHash": "42461c8334761cf9121d502d1e58cb163f2a98337daa8e7463c65da5c0e65fab",
+      "skillPath": "skills/grounded-writing/SKILL.md",
+      "source": "chrisbanes/skills",
+      "sourceType": "github"
+    },
+    "implement-with-subagents": {
+      "commit": "456c260e16029b992e237f291aed913066d4a496",
+      "computedHash": "99418c81924d1650fa91bb798fbb8258f379610cf7a9b6a2e463e899403500fe",
+      "skillPath": "skills/implement-with-subagents/SKILL.md",
+      "source": "chrisbanes/skills",
+      "sourceType": "github"
+    },
+    "kotlin-api-design": {
+      "commit": "456c260e16029b992e237f291aed913066d4a496",
+      "computedHash": "06b6e79a06851f2e7c20ac2a35b67cbc31759e3b1816fc4d477f8276feeef3bb",
+      "skillPath": "skills/kotlin-api-design/SKILL.md",
+      "source": "chrisbanes/skills",
+      "sourceType": "github"
+    },
+    "kotlin-concurrency-and-flow": {
+      "commit": "456c260e16029b992e237f291aed913066d4a496",
+      "computedHash": "ed845c840aea54ba426ba324b168cb1e4b21d25fc3a8775b0eca202a7c8cccb8",
+      "skillPath": "skills/kotlin-concurrency-and-flow/SKILL.md",
+      "source": "chrisbanes/skills",
+      "sourceType": "github"
+    },
+    "kotlin-control-flow": {
+      "commit": "456c260e16029b992e237f291aed913066d4a496",
+      "computedHash": "54ee8df050c7b522d9993388b3e6857f31551b5253e2754304e780f3d915d911",
+      "skillPath": "skills/kotlin-control-flow/SKILL.md",
+      "source": "chrisbanes/skills",
+      "sourceType": "github"
+    },
+    "release-kotlin-library": {
+      "commit": "456c260e16029b992e237f291aed913066d4a496",
+      "computedHash": "1f55109c87b471a0b28ad552acea51180ef59f300493c46e0834d852c9eea0b0",
+      "skillPath": "skills/release-kotlin-library/SKILL.md",
+      "source": "chrisbanes/skills",
+      "sourceType": "github"
+    },
+    "run-project": {
+      "commit": "456c260e16029b992e237f291aed913066d4a496",
+      "computedHash": "2570fd870829ece045ac8caad88b3dbe82533b233becde2d5e40916de9eacd55",
+      "skillPath": "skills/run-project/SKILL.md",
+      "source": "chrisbanes/skills",
+      "sourceType": "github"
+    },
+    "sharpen": {
+      "commit": "456c260e16029b992e237f291aed913066d4a496",
+      "computedHash": "db5103f1a39f1de50f051ab096ca33cd268c13ca0032c5f24510055711722c7a",
+      "skillPath": "skills/sharpen/SKILL.md",
+      "source": "chrisbanes/skills",
+      "sourceType": "github"
+    },
+    "shepherd": {
+      "commit": "456c260e16029b992e237f291aed913066d4a496",
+      "computedHash": "ca8885a573242582c73c96e6c78057304ed6edc8576116db7478109c33da1dd1",
+      "skillPath": "skills/shepherd/SKILL.md",
+      "source": "chrisbanes/skills",
+      "sourceType": "github"
+    },
+    "simplify-changes": {
+      "commit": "456c260e16029b992e237f291aed913066d4a496",
+      "computedHash": "55f5900beb13a3d4fab3d7866b714f14a765026ecd62c6e08da51252bc06635d",
+      "skillPath": "skills/simplify-changes/SKILL.md",
+      "source": "chrisbanes/skills",
+      "sourceType": "github"
+    },
+    "subagent-delegation": {
+      "commit": "456c260e16029b992e237f291aed913066d4a496",
+      "computedHash": "017665549dc7f602bb1e86381e857e1bbc97106e0d33101dc3ac53a478f77a4a",
+      "skillPath": "skills/subagent-delegation/SKILL.md",
+      "source": "chrisbanes/skills",
+      "sourceType": "github"
+    },
+    "to-plan": {
+      "commit": "456c260e16029b992e237f291aed913066d4a496",
+      "computedHash": "1993ece60a1ab7e7f760ea0e10b0ea89c34e6c982127964346bc03d55fdc4686",
+      "skillPath": "skills/to-plan/SKILL.md",
+      "source": "chrisbanes/skills",
+      "sourceType": "github"
+    },
+    "using-chrisbanes-skills": {
+      "commit": "456c260e16029b992e237f291aed913066d4a496",
+      "computedHash": "c62b55a702923da4b63721c07951dd02c033bc54e64d488dcb00481356f76d08",
+      "skillPath": "skills/using-chrisbanes-skills/SKILL.md",
+      "source": "chrisbanes/skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

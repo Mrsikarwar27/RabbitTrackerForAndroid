@@ -4,10 +4,10 @@
     <selectionStates>
       <SelectionState runConfigName="app">
         <option name="selectionMode" value="DROPDOWN" />
-        <DropdownSelection timestamp="2026-10-21T10:59:25.254725Z">
+        <DropdownSelection timestamp="2026-12-03T02:50:53.588073Z">
           <Target type="DEFAULT_BOOT">
             <handle>
-              <DeviceId pluginId="Wireless" identifier="serviceName=adb-HU8HE6S4PN49NFAQ-G9qDnV" />
+              <DeviceId pluginId="Wireless" identifier="serviceName=adb-LB898LORO7PZVCLZ-f4KtM6" />
             </handle>
           </Target>
         </DropdownSelection>
