@@ -81,6 +81,9 @@ class HabitViewModel(app: Application) : AndroidViewModel(app) {
     private val _recentLogs = MutableStateFlow<Map<String, Map<Int, HabitLog>>>(emptyMap())
     val recentLogs: StateFlow<Map<String, Map<Int, HabitLog>>> = _recentLogs.asStateFlow()
 
+    private val _allLogs = MutableStateFlow<List<HabitLog>>(emptyList())
+    val allLogs: StateFlow<List<HabitLog>> = _allLogs.asStateFlow()
+
     private val _loaded = MutableStateFlow(false)
     val loaded: StateFlow<Boolean> = _loaded.asStateFlow()
 
@@ -301,6 +304,12 @@ class HabitViewModel(app: Application) : AndroidViewModel(app) {
                 cal.add(java.util.Calendar.DAY_OF_MONTH, -1)
             }
             _recentLogs.value = map
+        }
+    }
+
+    fun loadAllLogs() {
+        viewModelScope.launch {
+            _allLogs.value = repo.getAllLogs().map { it.toLog() }
         }
     }
 

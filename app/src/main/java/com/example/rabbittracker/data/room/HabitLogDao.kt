@@ -21,4 +21,7 @@ interface HabitLogDao {
 
     @Query("SELECT * FROM habit_logs WHERE date = :date")
     suspend fun getLogsForDate(date: String): List<HabitLogEntity>
+
+    @Query("SELECT * FROM habit_logs")
+    suspend fun getAllLogs(): List<HabitLogEntity>
 }

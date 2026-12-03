@@ -21,6 +21,9 @@ class HabitRepository(private val db: AppDatabase) {
     suspend fun getLogsForDate(date: String): List<HabitLogEntity> =
         db.habitLogDao().getLogsForDate(date)
 
+    suspend fun getAllLogs(): List<HabitLogEntity> =
+        db.habitLogDao().getAllLogs()
+
     suspend fun saveLog(log: HabitLogEntity) = db.habitLogDao().insert(log)
 
     suspend fun getDayNote(date: String): DayNoteEntity? = db.dayNoteDao().getNote(date)
