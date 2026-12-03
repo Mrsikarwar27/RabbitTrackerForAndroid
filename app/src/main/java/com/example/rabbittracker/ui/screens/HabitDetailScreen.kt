@@ -46,9 +46,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.rabbittracker.ui.HabitViewModel
+import com.example.rabbittracker.ui.IntervalTally
 import com.example.rabbittracker.ui.components.TopBar
 import com.example.rabbittracker.ui.components.habitAccent
 import com.example.rabbittracker.ui.components.habitIcon
+import com.example.rabbittracker.utils.IntervalReminderEngine
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
@@ -81,6 +83,14 @@ fun HabitDetailScreen(
     val suggestion by remember(habit) {
         if (habit != null) viewModel.getAdaptiveSuggestionFlow(habit) else kotlinx.coroutines.flow.flowOf(null)
     }.collectAsStateWithLifecycle(initialValue = null)
+
+    val intervalTally by remember(habit?.id, habit?.intervalReminderEnabled) {
+        if (habit != null && habit.intervalReminderEnabled) {
+            viewModel.observeIntervalTally(habit.id)
+        } else {
+            kotlinx.coroutines.flow.flowOf(IntervalTally())
+        }
+    }.collectAsStateWithLifecycle(initialValue = IntervalTally())
 
     var confirmationText by remember { mutableStateOf<String?>(null) }
     val dateFormat = remember { SimpleDateFormat("yyyy-MM-dd", Locale.US) }
@@ -265,6 +275,42 @@ fun HabitDetailScreen(
             }
         }
         Spacer(modifier = Modifier.height(12.dp))
+
+        if (habit.intervalReminderEnabled) {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+                shape = MaterialTheme.shapes.medium
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text("Repeat Reminders Today", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                        Text(
+                            "${IntervalReminderEngine.formatTime(habit.intervalStartMinute)} – ${IntervalReminderEngine.formatTime(habit.intervalEndMinute)}",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        "Done ${intervalTally.done} · Missed ${intervalTally.missed}",
+                        style = MaterialTheme.typography.titleLarge,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        "Every ${habit.intervalMinutes} min",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+            Spacer(modifier = Modifier.height(12.dp))
+        }
 
         if (whyText.isNotBlank() || whyPhotoPath.isNotBlank()) {
             com.example.rabbittracker.ui.components.HabitWhyCard(

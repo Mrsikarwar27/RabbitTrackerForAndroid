@@ -13,7 +13,12 @@ data class HabitEntity(
     val colorAccent: String,
     val description: String,
     val reminderTime: String = "08:00 AM",
-    val reminderEnabled: Boolean = true
+    val reminderEnabled: Boolean = true,
+    val intervalReminderEnabled: Boolean = false,
+    val intervalStartMinute: Int = 480,
+    val intervalEndMinute: Int = 1200,
+    val intervalMinutes: Int = 15,
+    val intervalTrackingSince: Long = 0L
 )
 
 @Entity(tableName = "habit_logs", primaryKeys = ["habitId", "date"])
@@ -29,3 +34,17 @@ data class DayNoteEntity(
     val date: String,
     val text: String
 )
+
+@Entity(tableName = "interval_occurrences", primaryKeys = ["habitId", "scheduledAt"])
+data class IntervalOccurrenceEntity(
+    val habitId: Int,
+    val scheduledAt: Long,
+    val status: String,
+    val respondedAt: Long? = null
+) {
+    companion object {
+        const val STATUS_PENDING = "pending"
+        const val STATUS_DONE = "done"
+        const val STATUS_MISSED = "missed"
+    }
+}

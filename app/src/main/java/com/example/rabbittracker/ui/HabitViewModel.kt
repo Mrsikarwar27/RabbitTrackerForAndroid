@@ -13,15 +13,30 @@ import com.example.rabbittracker.data.toEntity
 import com.example.rabbittracker.data.toHabit
 import com.example.rabbittracker.data.toLog
 import com.example.rabbittracker.utils.NotificationHelper
+import com.example.rabbittracker.utils.IntervalReminderEngine
+import com.example.rabbittracker.utils.IntervalReminderScheduler
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+
+data class IntervalTally(
+    val done: Int = 0,
+    val missed: Int = 0
+)
 
 class HabitViewModel(app: Application) : AndroidViewModel(app) {
 
@@ -95,9 +110,11 @@ class HabitViewModel(app: Application) : AndroidViewModel(app) {
             val context = getApplication<Application>()
             if (enabled) {
                 rescheduleAllReminders()
+                rescheduleIntervalReminders()
             } else {
                 for (habit in _habits.value) {
                     NotificationHelper.cancelHabitAlarm(context, habit.id)
+                    IntervalReminderScheduler.cancel(context, habit.id)
                 }
                 NotificationHelper.cancelHabitAlarm(context, 900001)
             }
@@ -224,7 +241,47 @@ class HabitViewModel(app: Application) : AndroidViewModel(app) {
             _dayNote.value = repo.getDayNote(today)?.text ?: ""
             _loaded.value = true
             rescheduleAllReminders()
+            rescheduleIntervalReminders()
         }
+    }
+
+    private suspend fun rescheduleIntervalReminders() {
+        val context = getApplication<Application>()
+        val enabled = remindersEnabled.value
+        for (habit in _habits.value) {
+            val entity = habit.toEntity()
+            if (enabled && habit.intervalReminderEnabled) {
+                IntervalReminderScheduler.reconcileMissed(context, entity)
+                IntervalReminderScheduler.scheduleNext(context, entity)
+            } else {
+                IntervalReminderScheduler.cancel(context, habit.id)
+            }
+        }
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun observeIntervalTally(habitId: Int): Flow<IntervalTally> {
+        val ticker = flow {
+            while (true) {
+                emit(System.currentTimeMillis())
+                delay(15_000L)
+            }
+        }
+        return ticker
+            .map {
+                val now = System.currentTimeMillis()
+                IntervalReminderEngine.dayStartMillis(now) to
+                    IntervalReminderEngine.nextDayStartMillis(now)
+            }
+            .distinctUntilChanged()
+            .flatMapLatest { (from, to) ->
+                repo.observeIntervalOccurrences(habitId, from, to).map { records ->
+                    IntervalTally(
+                        done = records.count { it.status == "done" },
+                        missed = records.count { it.status == "missed" }
+                    )
+                }
+            }
     }
 
     fun loadLogsFor(date: String) {
@@ -253,7 +310,11 @@ class HabitViewModel(app: Application) : AndroidViewModel(app) {
         whyPhotoUri: android.net.Uri? = null
     ) {
         viewModelScope.launch {
-            val rowId = repo.insertHabit(habit.toEntity())
+            val now = System.currentTimeMillis()
+            val entity = habit.toEntity().copy(
+                intervalTrackingSince = if (habit.intervalReminderEnabled) now else 0L
+            )
+            val rowId = repo.insertHabit(entity)
             val newId = rowId.toInt()
             if (newId > 0 && (whyText.isNotBlank() || whyPhotoUri != null)) {
                 habitWhyStore.saveWhyText(newId, whyText)
@@ -280,9 +341,21 @@ class HabitViewModel(app: Application) : AndroidViewModel(app) {
 
     fun updateHabit(habit: Habit) {
         viewModelScope.launch {
-            repo.updateHabit(habit.toEntity())
-            refresh()
             val context = getApplication<Application>()
+            val now = System.currentTimeMillis()
+            val current = repo.getHabitById(habit.id)
+            val windowChanged = current == null ||
+                current.intervalStartMinute != habit.intervalStartMinute ||
+                current.intervalEndMinute != habit.intervalEndMinute ||
+                current.intervalMinutes != habit.intervalMinutes
+            val trackingSince = when {
+                !habit.intervalReminderEnabled -> current?.intervalTrackingSince ?: 0L
+                current?.intervalReminderEnabled != true || windowChanged -> now
+                else -> current.intervalTrackingSince
+            }
+            val entity = habit.toEntity().copy(intervalTrackingSince = trackingSince)
+            repo.updateHabit(entity)
+            refresh()
             if (remindersEnabled.value && habit.reminderEnabled) {
                 val (hour, minute) = NotificationHelper.parseReminderTime(habit.reminderTime)
                 NotificationHelper.scheduleHabitAlarm(
@@ -322,7 +395,9 @@ class HabitViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             val context = getApplication<Application>()
             NotificationHelper.cancelHabitAlarm(context, habit.id)
+            com.example.rabbittracker.utils.IntervalReminderScheduler.cancel(context, habit.id)
             habitWhyStore.deleteWhy(habit.id)
+            repo.deleteIntervalOccurrencesForHabit(habit.id)
             repo.deleteLogsForHabit(habit.id)
             repo.deleteHabit(habit.toEntity())
             refresh()

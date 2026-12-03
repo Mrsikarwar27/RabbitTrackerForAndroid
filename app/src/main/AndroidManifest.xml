@@ -33,6 +33,9 @@
             android:name=".utils.ReminderReceiver"
             android:exported="false" />
         <receiver
+            android:name=".utils.IntervalReminderReceiver"
+            android:exported="false" />
+        <receiver
             android:name=".utils.BootReceiver"
             android:enabled="true"
             android:exported="true">

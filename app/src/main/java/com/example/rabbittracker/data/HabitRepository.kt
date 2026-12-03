@@ -4,6 +4,8 @@ import com.example.rabbittracker.data.room.AppDatabase
 import com.example.rabbittracker.data.room.DayNoteEntity
 import com.example.rabbittracker.data.room.HabitEntity
 import com.example.rabbittracker.data.room.HabitLogEntity
+import com.example.rabbittracker.data.room.IntervalOccurrenceEntity
+import kotlinx.coroutines.flow.Flow
 
 class HabitRepository(private val db: AppDatabase) {
     suspend fun getAllHabits(): List<HabitEntity> = db.habitDao().getAll()
@@ -24,6 +26,40 @@ class HabitRepository(private val db: AppDatabase) {
     suspend fun getDayNote(date: String): DayNoteEntity? = db.dayNoteDao().getNote(date)
 
     suspend fun saveDayNote(note: DayNoteEntity) = db.dayNoteDao().insert(note)
+
+    suspend fun getIntervalOccurrence(habitId: Int, scheduledAt: Long): IntervalOccurrenceEntity? =
+        db.intervalOccurrenceDao().get(habitId, scheduledAt)
+
+    suspend fun getIntervalOccurrences(
+        habitId: Int,
+        from: Long,
+        to: Long
+    ): List<IntervalOccurrenceEntity> = db.intervalOccurrenceDao().getForRange(habitId, from, to)
+
+    fun observeIntervalOccurrences(
+        habitId: Int,
+        from: Long,
+        to: Long
+    ): Flow<List<IntervalOccurrenceEntity>> =
+        db.intervalOccurrenceDao().observeForRange(habitId, from, to)
+
+    suspend fun insertIntervalOccurrenceIfAbsent(record: IntervalOccurrenceEntity) =
+        db.intervalOccurrenceDao().insertIfAbsent(record)
+
+    suspend fun upsertIntervalOccurrence(record: IntervalOccurrenceEntity) =
+        db.intervalOccurrenceDao().upsert(record)
+
+    suspend fun markIntervalOccurrenceDone(habitId: Int, scheduledAt: Long, respondedAt: Long): Int =
+        db.intervalOccurrenceDao().markDoneIfPending(habitId, scheduledAt, respondedAt)
+
+    suspend fun markIntervalOccurrenceMissed(habitId: Int, scheduledAt: Long): Int =
+        db.intervalOccurrenceDao().markMissedIfPending(habitId, scheduledAt)
+
+    suspend fun markIntervalOccurrencesMissedBefore(habitId: Int, cutoff: Long): Int =
+        db.intervalOccurrenceDao().markPendingMissedBefore(habitId, cutoff)
+
+    suspend fun deleteIntervalOccurrencesForHabit(habitId: Int) =
+        db.intervalOccurrenceDao().deleteForHabit(habitId)
 }
 
 fun HabitEntity.toHabit(): Habit = Habit(
@@ -35,7 +71,12 @@ fun HabitEntity.toHabit(): Habit = Habit(
     colorAccent = colorAccent,
     description = description,
     reminderTime = reminderTime,
-    reminderEnabled = reminderEnabled
+    reminderEnabled = reminderEnabled,
+    intervalReminderEnabled = intervalReminderEnabled,
+    intervalStartMinute = intervalStartMinute,
+    intervalEndMinute = intervalEndMinute,
+    intervalMinutes = intervalMinutes,
+    intervalTrackingSince = intervalTrackingSince
 )
 
 fun Habit.toEntity(): HabitEntity = HabitEntity(
@@ -47,7 +88,12 @@ fun Habit.toEntity(): HabitEntity = HabitEntity(
     colorAccent = colorAccent,
     description = description,
     reminderTime = reminderTime,
-    reminderEnabled = reminderEnabled
+    reminderEnabled = reminderEnabled,
+    intervalReminderEnabled = intervalReminderEnabled,
+    intervalStartMinute = intervalStartMinute,
+    intervalEndMinute = intervalEndMinute,
+    intervalMinutes = intervalMinutes,
+    intervalTrackingSince = intervalTrackingSince
 )
 
 fun HabitLogEntity.toLog(): HabitLog = HabitLog(

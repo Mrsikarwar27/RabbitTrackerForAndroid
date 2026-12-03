@@ -9,7 +9,12 @@ data class Habit(
     val colorAccent: String,
     val description: String = "",
     val reminderTime: String = "08:00 AM",
-    val reminderEnabled: Boolean = true
+    val reminderEnabled: Boolean = true,
+    val intervalReminderEnabled: Boolean = false,
+    val intervalStartMinute: Int = 480,
+    val intervalEndMinute: Int = 1200,
+    val intervalMinutes: Int = 15,
+    val intervalTrackingSince: Long = 0L
 )
 
 data class HabitLog(

@@ -31,6 +31,7 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.KeyboardArrowLeft
 import androidx.compose.material.icons.rounded.Notifications
+import androidx.compose.material.icons.rounded.Repeat
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -65,12 +66,15 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.rabbittracker.ui.HabitViewModel
 import com.example.rabbittracker.ui.components.habitAccentNames
 import com.example.rabbittracker.ui.components.habitIcon
 import com.example.rabbittracker.ui.components.habitIcons
+import com.example.rabbittracker.utils.IntervalReminderEngine
 import com.example.rabbittracker.utils.NotificationHelper
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -96,6 +100,15 @@ fun CreateHabitScreen(
     var showTimePicker by remember { mutableStateOf(false) }
     var showDeleteDialog by remember { mutableStateOf(false) }
     var prefilled by remember { mutableStateOf(false) }
+
+    var intervalEnabled by remember { mutableStateOf(false) }
+    var intervalStartMinute by remember { mutableStateOf(8 * 60) }
+    var intervalEndMinute by remember { mutableStateOf(20 * 60) }
+    var intervalMinutes by remember { mutableStateOf(15) }
+    var showIntervalStartPicker by remember { mutableStateOf(false) }
+    var showIntervalEndPicker by remember { mutableStateOf(false) }
+    var showCustomIntervalDialog by remember { mutableStateOf(false) }
+    var customIntervalText by remember { mutableStateOf("") }
 
     var whyText by remember { mutableStateOf("") }
     var whyPhotoUri by remember { mutableStateOf<Uri?>(null) }
@@ -134,6 +147,10 @@ fun CreateHabitScreen(
         selectedFrequency = h.frequency
         reminderTime = h.reminderTime
         reminderEnabled = h.reminderEnabled
+        intervalEnabled = h.intervalReminderEnabled
+        intervalStartMinute = h.intervalStartMinute
+        intervalEndMinute = h.intervalEndMinute
+        intervalMinutes = h.intervalMinutes
         selectedIconIndex = habitIcons.indexOf(h.iconName).takeIf { it >= 0 } ?: 0
         selectedAccentIndex = habitAccentNames.indexOf(h.colorAccent).takeIf { it >= 0 } ?: 0
     }
@@ -152,7 +169,11 @@ fun CreateHabitScreen(
             colorAccent = habitAccentNames[selectedAccentIndex],
             description = existing?.description ?: "",
             reminderTime = reminderTime,
-            reminderEnabled = reminderEnabled
+            reminderEnabled = reminderEnabled,
+            intervalReminderEnabled = intervalEnabled,
+            intervalStartMinute = intervalStartMinute,
+            intervalEndMinute = intervalEndMinute,
+            intervalMinutes = intervalMinutes
         )
         if (existing != null) {
             viewModel.updateHabit(habit)
@@ -323,6 +344,96 @@ fun CreateHabitScreen(
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(reminderTime, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
                         }
+                    }
+                }
+            }
+        }
+        Spacer(modifier = Modifier.height(12.dp))
+
+        // Repeat reminders (interval) card
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+            shape = MaterialTheme.shapes.medium
+        ) {
+            Column(modifier = Modifier.padding(14.dp)) {
+                Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        modifier = Modifier
+                            .size(36.dp)
+                            .clip(MaterialTheme.shapes.small)
+                            .background(MaterialTheme.colorScheme.primaryContainer)
+                            .padding(8.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(imageVector = Icons.Rounded.Repeat, contentDescription = "Repeat", tint = primaryColor, modifier = Modifier.size(20.dp))
+                    }
+                    Spacer(modifier = Modifier.width(10.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text("Repeat reminders", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                        Text("Remind me several times a day", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Switch(
+                        checked = intervalEnabled,
+                        onCheckedChange = { intervalEnabled = it },
+                        colors = SwitchDefaults.colors(checkedThumbColor = MaterialTheme.colorScheme.onPrimary, checkedTrackColor = primaryColor)
+                    )
+                }
+
+                if (intervalEnabled) {
+                    Spacer(modifier = Modifier.height(10.dp))
+                    IntervalTimeRow(
+                        label = "Start time",
+                        value = IntervalReminderEngine.formatTime(intervalStartMinute),
+                        primaryColor = primaryColor
+                    ) { showIntervalStartPicker = true }
+                    Spacer(modifier = Modifier.height(8.dp))
+                    IntervalTimeRow(
+                        label = "End time",
+                        value = IntervalReminderEngine.formatTime(intervalEndMinute),
+                        primaryColor = primaryColor
+                    ) { showIntervalEndPicker = true }
+
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Text("Interval", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Spacer(modifier = Modifier.height(4.dp))
+                    val presets = listOf(15, 30, 45, 60)
+                    val isCustom = intervalMinutes !in presets
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        presets.forEach { preset ->
+                            FilterChip(
+                                selected = intervalMinutes == preset,
+                                onClick = { intervalMinutes = preset },
+                                label = { Text("$preset min") }
+                            )
+                        }
+                        FilterChip(
+                            selected = isCustom,
+                            onClick = {
+                                customIntervalText = intervalMinutes.toString()
+                                showCustomIntervalDialog = true
+                            },
+                            label = { Text(if (isCustom) "Custom (${intervalMinutes} min)" else "Custom") }
+                        )
+                    }
+
+                    if (intervalEndMinute == intervalStartMinute) {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            "Start and end are the same, so the window covers 24 hours.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    } else if (intervalEndMinute < intervalStartMinute) {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            "End time is before start time, so reminders cross midnight.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
                 }
             }
@@ -527,5 +638,137 @@ fun CreateHabitScreen(
                 }
             }
         )
+    }
+
+    if (showIntervalStartPicker) {
+        val timePickerState = rememberTimePickerState(
+            initialHour = intervalStartMinute / 60,
+            initialMinute = intervalStartMinute % 60,
+            is24Hour = false
+        )
+        AlertDialog(
+            onDismissRequest = { showIntervalStartPicker = false },
+            title = { Text("Select Start Time") },
+            text = { TimePicker(state = timePickerState) },
+            confirmButton = {
+                TextButton(onClick = {
+                    intervalStartMinute = timePickerState.hour * 60 + timePickerState.minute
+                    showIntervalStartPicker = false
+                }) {
+                    Text("OK")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showIntervalStartPicker = false }) {
+                    Text("Cancel")
+                }
+            }
+        )
+    }
+
+    if (showIntervalEndPicker) {
+        val timePickerState = rememberTimePickerState(
+            initialHour = intervalEndMinute / 60,
+            initialMinute = intervalEndMinute % 60,
+            is24Hour = false
+        )
+        AlertDialog(
+            onDismissRequest = { showIntervalEndPicker = false },
+            title = { Text("Select End Time") },
+            text = { TimePicker(state = timePickerState) },
+            confirmButton = {
+                TextButton(onClick = {
+                    intervalEndMinute = timePickerState.hour * 60 + timePickerState.minute
+                    showIntervalEndPicker = false
+                }) {
+                    Text("OK")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showIntervalEndPicker = false }) {
+                    Text("Cancel")
+                }
+            }
+        )
+    }
+
+    if (showCustomIntervalDialog) {
+        val customValue = customIntervalText.toIntOrNull()
+        val isValid = customValue != null && customValue in 1..1440
+        AlertDialog(
+            onDismissRequest = { showCustomIntervalDialog = false },
+            title = { Text("Custom interval") },
+            text = {
+                Column {
+                    OutlinedTextField(
+                        value = customIntervalText,
+                        onValueChange = { input ->
+                            if (input.length <= 4 && input.all { it.isDigit() }) {
+                                customIntervalText = input
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text("Minutes") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        isError = customIntervalText.isNotEmpty() && !isValid,
+                        supportingText = {
+                            Text(
+                                if (customIntervalText.isNotEmpty() && !isValid) {
+                                    "Enter a value between 1 and 1440"
+                                } else {
+                                    "1 to 1440 minutes"
+                                }
+                            )
+                        },
+                        shape = MaterialTheme.shapes.medium
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = isValid,
+                    onClick = {
+                        intervalMinutes = customValue ?: intervalMinutes
+                        showCustomIntervalDialog = false
+                    }
+                ) {
+                    Text("OK")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showCustomIntervalDialog = false }) {
+                    Text("Cancel")
+                }
+            }
+        )
+    }
+}
+
+@Composable
+private fun IntervalTimeRow(
+    label: String,
+    value: String,
+    primaryColor: androidx.compose.ui.graphics.Color,
+    onClick: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onClick() },
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Spacer(modifier = Modifier.weight(1f))
+        Surface(
+            shape = MaterialTheme.shapes.small,
+            color = MaterialTheme.colorScheme.surfaceContainerHigh
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)) {
+                Icon(imageVector = Icons.Rounded.AccessTimeFilled, contentDescription = "Clock", tint = primaryColor, modifier = Modifier.size(16.dp))
+                Spacer(modifier = Modifier.width(4.dp))
+                Text(value, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
+            }
+        }
     }
 }

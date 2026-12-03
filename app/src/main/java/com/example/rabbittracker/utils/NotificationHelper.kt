@@ -17,7 +17,7 @@ import java.util.Calendar
 import java.util.Locale
 
 object NotificationHelper {
-    private const val CHANNEL_ID = "habit_reminders_v2"
+    const val CHANNEL_ID = "habit_reminders_v2"
     private const val CHANNEL_NAME = "Habit Reminders"
 
     fun parseReminderTime(time: String): Pair<Int, Int> {

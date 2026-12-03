@@ -314,9 +314,6 @@ fun TodayScreen(
         }
         Spacer(modifier = Modifier.height(16.dp))
 
-        com.example.rabbittracker.ui.components.RabbitCompanionCard(viewModel = viewModel)
-        Spacer(modifier = Modifier.height(16.dp))
-
         // Hook 1: Evening Review Card (Visible 19:00+)
         val currentHour = remember { Calendar.getInstance().get(Calendar.HOUR_OF_DAY) }
         if (currentHour >= 19) {
