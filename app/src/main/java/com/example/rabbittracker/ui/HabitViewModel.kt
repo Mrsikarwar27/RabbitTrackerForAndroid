@@ -211,6 +211,16 @@ class HabitViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** Mirrors the onboarding profile (stored in rabbit_prefs) into the app preferences. */
+    fun setProfile(name: String, photoPath: String?) {
+        viewModelScope.launch {
+            prefsRepo.setUserName(name.trim())
+            if (!photoPath.isNullOrBlank()) {
+                prefsRepo.setUserPhotoPath(photoPath)
+            }
+        }
+    }
+
     fun saveProfilePhoto(context: android.content.Context, photoUri: android.net.Uri) {
         saveProfile(userName.value, photoUri, context)
     }
