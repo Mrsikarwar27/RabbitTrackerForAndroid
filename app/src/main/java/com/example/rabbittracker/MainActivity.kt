@@ -6,8 +6,13 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material3.ExtendedFloatingActionButton
@@ -30,6 +35,7 @@ import com.example.rabbittracker.ui.HabitViewModel
 import com.example.rabbittracker.ui.components.GlassBottomBar
 import com.example.rabbittracker.ui.components.Screen
 import com.example.rabbittracker.ui.theme.RabbitTrackerTheme
+import com.example.rabbittracker.ui.theme.Spacing
 
 class MainActivity : ComponentActivity() {
     private var viewModelRef: HabitViewModel? = null
@@ -75,41 +81,20 @@ class MainActivity : ComponentActivity() {
                     Scaffold(
                         modifier = Modifier.fillMaxSize(),
                         containerColor = MaterialTheme.colorScheme.background,
-                        floatingActionButton = {
-                            val showFab = currentRoute == Screen.Today.route ||
-                                    currentRoute == Screen.Habits.route
-                            if (showFab) {
-                                ExtendedFloatingActionButton(
-                                    onClick = {
-                                        navController.navigate("create_habit") {
-                                            launchSingleTop = true
-                                        }
-                                    },
-                                    modifier = Modifier.padding(bottom = 80.dp),
-                                    text = {
-                                        Text(
-                                            text = "New Habit",
-                                            style = MaterialTheme.typography.labelLarge,
-                                            color = MaterialTheme.colorScheme.onPrimaryContainer
-                                        )
-                                    },
-                                    icon = {
-                                        Icon(
-                                            imageVector = Icons.Rounded.Add,
-                                            contentDescription = "New habit",
-                                            tint = MaterialTheme.colorScheme.onPrimaryContainer
-                                        )
-                                    },
-                                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                                    shape = FloatingActionButtonDefaults.extendedFabShape
-                                )
-                            }
-                        }
+                        // The top bar is the first element on every screen and draws
+                        // edge-to-edge behind the transparent status bar, so the root
+                        // Scaffold must not add top inset padding. The bottom inset
+                        // belongs to the floating bar and to each screen's content
+                        // clearance, so it is intentionally not consumed here.
+                        contentWindowInsets = WindowInsets.safeDrawing.only(
+                            WindowInsetsSides.Horizontal
+                        )
                     ) { innerPadding ->
                         Box(
                             modifier = Modifier
                                 .fillMaxSize()
                                 .padding(innerPadding)
+                                .consumeWindowInsets(innerPadding)
                         ) {
                             AppNavigation(
                                 navController = navController,

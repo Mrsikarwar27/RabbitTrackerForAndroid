@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -59,10 +60,12 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.rabbittracker.data.Habit
 import com.example.rabbittracker.ui.HabitViewModel
+import com.example.rabbittracker.ui.components.FloatingBarClearance
 import com.example.rabbittracker.ui.components.RoutinesSection
 import com.example.rabbittracker.ui.components.TopBar
 import com.example.rabbittracker.ui.components.habitAccent
 import com.example.rabbittracker.ui.components.habitIcon
+import com.example.rabbittracker.ui.theme.Spacing
 import com.example.rabbittracker.utils.tickVibrate
 
 @Composable
@@ -116,11 +119,16 @@ fun HabitsScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
+            .imePadding()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp)
     ) {
         TopBar(title = "Habits", userName = userName, userPhotoPath = userPhotoPath, onProfileClick = onNavigateToSettings)
-        Spacer(modifier = Modifier.height(4.dp))
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = Spacing.screenHorizontal)
+        ) {
+        Spacer(modifier = Modifier.height(Spacing.medium))
 
         // Routines Section at the top of Habits screen
         RoutinesSection(
@@ -148,7 +156,7 @@ fun HabitsScreen(
             shape = MaterialTheme.shapes.medium,
             maxLines = 1
         )
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(Spacing.groupGap))
 
         // Filter chips
         Row(
@@ -179,7 +187,7 @@ fun HabitsScreen(
                 )
             }
         }
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(Spacing.sectionGap))
 
         // Momentum card
         Card(
@@ -229,41 +237,21 @@ fun HabitsScreen(
                 }
             }
         }
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(Spacing.sectionGap))
 
         // Detailed habit cards or 56dp circular FAB
-        if (sortedHabits.isEmpty()) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 32.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                FloatingActionButton(
-                    onClick = onNavigateToCreate,
-                    modifier = Modifier.size(56.dp),
-                    shape = CircleShape,
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Add,
-                        contentDescription = "Add habit"
-                    )
-                }
-            }
-        } else {
-            sortedHabits.forEach { habit ->
-                HabitDetailRow(
-                    habit = habit,
-                    completed = logs[habit.id]?.completed == true,
-                    onToggleDone = { viewModel.toggleHabit(habit.id) },
-                    onDetail = { onNavigateToDetail(habit.id) }
-                )
-                Spacer(modifier = Modifier.height(10.dp))
-            }
+        sortedHabits.forEach { habit ->
+            HabitDetailRow(
+                habit = habit,
+                completed = logs[habit.id]?.completed == true,
+                onToggleDone = { viewModel.toggleHabit(habit.id) },
+                onDetail = { onNavigateToDetail(habit.id) }
+            )
+            Spacer(modifier = Modifier.height(Spacing.groupGap))
         }
-        Spacer(modifier = Modifier.height(88.dp))
+        Spacer(modifier = Modifier.height(Spacing.sectionGap))
+        }
+        FloatingBarClearance()
     }
 }
 

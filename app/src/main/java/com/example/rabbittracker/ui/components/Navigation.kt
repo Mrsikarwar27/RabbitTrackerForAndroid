@@ -13,5 +13,4 @@ sealed class Screen(val route: String, val label: String, val icon: ImageVector)
     object Today : Screen("today", "Today", Icons.Rounded.Home)
     object Habits : Screen("habits", "Habits", Icons.Rounded.FormatListBulleted)
     object Statistics : Screen("statistics", "Statistics", Icons.Rounded.Insights)
-    object Calendar : Screen("calendar", "Calendar", Icons.Rounded.CalendarToday)
 }

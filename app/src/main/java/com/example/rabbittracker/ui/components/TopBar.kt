@@ -4,8 +4,10 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -31,6 +33,10 @@ fun TopBar(
     actions: @Composable RowScope.() -> Unit = {}
 ) {
     TopAppBar(
+        // Draw edge-to-edge behind the transparent status bar. Only the status-bar
+        // height is respected; the content row starts immediately below it with no
+        // extra top gap.
+        windowInsets = WindowInsets.statusBars,
         title = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Image(
@@ -66,7 +72,9 @@ fun TopBar(
 
 @Composable
 private fun TopAppBarActionBox(content: @Composable () -> Unit) {
-    androidx.compose.foundation.layout.Box(modifier = Modifier.padding(end = 16.dp)) {
+    // TopAppBar adds 4 dp of its own action padding; 12 dp here keeps the
+    // profile avatar's right edge on the same 16 dp gutter as screen content.
+    androidx.compose.foundation.layout.Box(modifier = Modifier.padding(end = 12.dp)) {
         content()
     }
 }

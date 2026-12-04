@@ -19,9 +19,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -74,7 +77,9 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.rabbittracker.R
 import com.example.rabbittracker.ui.HabitViewModel
+import com.example.rabbittracker.ui.components.FloatingBarClearance
 import com.example.rabbittracker.ui.components.ProfileAvatar
+import com.example.rabbittracker.ui.theme.Spacing
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -120,14 +125,20 @@ fun SettingsScreen(
 
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
-        containerColor = MaterialTheme.colorScheme.background
+        containerColor = MaterialTheme.colorScheme.background,
+        // The root Scaffold no longer consumes the top inset (the shared top bar
+        // draws behind the status bar). Settings uses a transparent header instead
+        // of a top bar, so this nested Scaffold clears the status bar itself.
+        contentWindowInsets = WindowInsets.statusBars
     ) { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .imePadding()
                 .verticalScroll(rememberScrollState())
                 .padding(innerPadding)
-                .padding(16.dp)
+                .padding(horizontal = Spacing.screenHorizontal)
+                .padding(top = Spacing.screenTop)
         ) {
             // Header
             Row(
@@ -148,7 +159,7 @@ fun SettingsScreen(
                     )
                 }
             }
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(Spacing.sectionGap))
 
             // Profile Section
             Text("PROFILE", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -216,7 +227,7 @@ fun SettingsScreen(
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(12.dp))
+                    Spacer(modifier = Modifier.height(Spacing.groupGap))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -245,7 +256,7 @@ fun SettingsScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(Spacing.sectionGap))
 
             // Appearance Section
             Text("APPEARANCE", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -326,7 +337,7 @@ fun SettingsScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(Spacing.sectionGap))
 
             // Preferences Section
             Text("PREFERENCES", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -371,7 +382,7 @@ fun SettingsScreen(
                             colors = SwitchDefaults.colors(checkedThumbColor = MaterialTheme.colorScheme.onPrimary, checkedTrackColor = primaryColor)
                         )
                     }
-                    Spacer(modifier = Modifier.height(12.dp))
+                    Spacer(modifier = Modifier.height(Spacing.groupGap))
 
                     Row(
                         modifier = Modifier
@@ -401,12 +412,12 @@ fun SettingsScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(Spacing.sectionGap))
 
             // Permissions Section
             PermissionsSection()
 
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(Spacing.sectionGap))
 
             // About Section
             Text("ABOUT", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -434,7 +445,7 @@ fun SettingsScreen(
             }
 
             DeveloperSection()
-            Spacer(modifier = Modifier.height(24.dp))
+            FloatingBarClearance()
         }
     }
 
@@ -523,7 +534,7 @@ fun PermissionsSection() {
                     }
                 }
             }
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(Spacing.groupGap))
 
             // Row 2: Exact Alarms
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -547,7 +558,7 @@ fun PermissionsSection() {
                     }
                 }
             }
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(Spacing.groupGap))
 
             // Row 3: Battery Optimization
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -581,7 +592,7 @@ fun DeveloperSection() {
     val outlineVariant = MaterialTheme.colorScheme.outlineVariant
     val surfaceContainer = MaterialTheme.colorScheme.surfaceContainer
 
-    Spacer(modifier = Modifier.height(20.dp))
+    Spacer(modifier = Modifier.height(Spacing.sectionGap))
     Text("DEVELOPER", style = MaterialTheme.typography.labelSmall, color = onSurfaceVariant)
     Spacer(modifier = Modifier.height(8.dp))
 
@@ -617,9 +628,9 @@ fun DeveloperSection() {
                 }
             }
 
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(Spacing.groupGap))
             HorizontalDivider(color = outlineVariant)
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(Spacing.groupGap))
 
             // LinkedIn row
             Row(
@@ -661,7 +672,7 @@ fun DeveloperSection() {
                 )
             }
 
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(Spacing.groupGap))
 
             // GitHub row
             Row(
@@ -705,7 +716,7 @@ fun DeveloperSection() {
         }
     }
 
-    Spacer(modifier = Modifier.height(20.dp))
+    Spacer(modifier = Modifier.height(Spacing.sectionGap))
 
     // Card 2: Disclaimer
     Card(

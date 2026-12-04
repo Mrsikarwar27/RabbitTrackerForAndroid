@@ -104,14 +104,6 @@ fun AppNavigation(
                 onNavigateToSettings = { navController.navigate("settings") }
             )
         }
-        composable(Screen.Calendar.route) {
-            CalendarScreen(
-                viewModel = viewModel,
-                onNavigateToCreate = { navController.navigate("create_habit") },
-                onNavigateToDetail = { id -> navController.navigate("habit_detail/$id") },
-                onNavigateToSettings = { navController.navigate("settings") }
-            )
-        }
         composable("settings") {
             SettingsScreen(
                 viewModel = viewModel,

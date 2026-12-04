@@ -15,8 +15,10 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -71,9 +73,11 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.rabbittracker.ui.HabitViewModel
+import com.example.rabbittracker.ui.components.FloatingBarClearance
 import com.example.rabbittracker.ui.components.habitAccentNames
 import com.example.rabbittracker.ui.components.habitIcon
 import com.example.rabbittracker.ui.components.habitIcons
+import com.example.rabbittracker.ui.theme.Spacing
 import com.example.rabbittracker.utils.IntervalReminderEngine
 import com.example.rabbittracker.utils.NotificationHelper
 
@@ -188,8 +192,11 @@ fun CreateHabitScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
+            .imePadding()
+            .statusBarsPadding()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp),
+            .padding(horizontal = Spacing.screenHorizontal)
+            .padding(top = Spacing.screenTop),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -227,7 +234,7 @@ fun CreateHabitScreen(
             ),
             shape = MaterialTheme.shapes.medium
         )
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(Spacing.sectionGap))
 
         Text("Category", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(modifier = Modifier.height(4.dp))
@@ -244,7 +251,7 @@ fun CreateHabitScreen(
                 )
             }
         }
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(Spacing.sectionGap))
 
         Text("Select Icon", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(modifier = Modifier.height(8.dp))
@@ -279,7 +286,7 @@ fun CreateHabitScreen(
                 }
             }
         }
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(Spacing.sectionGap))
 
         Text("Frequency", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(modifier = Modifier.height(4.dp))
@@ -295,7 +302,7 @@ fun CreateHabitScreen(
                 }
             }
         }
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(Spacing.sectionGap))
 
         // Notifications card
         Card(
@@ -348,7 +355,7 @@ fun CreateHabitScreen(
                 }
             }
         }
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(Spacing.sectionGap))
 
         // Repeat reminders (interval) card
         Card(
@@ -394,7 +401,7 @@ fun CreateHabitScreen(
                         primaryColor = primaryColor
                     ) { showIntervalEndPicker = true }
 
-                    Spacer(modifier = Modifier.height(12.dp))
+                    Spacer(modifier = Modifier.height(Spacing.sectionGap))
                     Text("Interval", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(modifier = Modifier.height(4.dp))
                     val presets = listOf(15, 30, 45, 60)
@@ -438,7 +445,7 @@ fun CreateHabitScreen(
                 }
             }
         }
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(Spacing.sectionGap))
 
         // Your Why (optional) section
         Card(
@@ -580,7 +587,7 @@ fun CreateHabitScreen(
                 Text("Delete Habit", color = MaterialTheme.colorScheme.error)
             }
         }
-        Spacer(modifier = Modifier.height(88.dp))
+        FloatingBarClearance()
     }
 
     if (showDeleteDialog && existing != null) {

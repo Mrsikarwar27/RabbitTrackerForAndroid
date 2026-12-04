@@ -21,8 +21,10 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -59,6 +61,8 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.example.rabbittracker.ui.HabitViewModel
 import com.example.rabbittracker.ui.components.ProfileAvatar
+import com.example.rabbittracker.ui.components.floatingBarContentClearance
+import com.example.rabbittracker.ui.theme.Spacing
 
 @Composable
 fun OnboardingScreen(
@@ -102,12 +106,17 @@ fun OnboardingScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(24.dp),
+                .imePadding()
+                .statusBarsPadding()
+                .padding(horizontal = Spacing.screenHorizontal)
+                .padding(
+                    top = Spacing.screenTop,
+                    bottom = floatingBarContentClearance()
+                ),
             verticalArrangement = Arrangement.SpaceBetween
         ) {
             // Top indicator
             Column {
-                Spacer(modifier = Modifier.height(20.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.Center
@@ -154,7 +163,7 @@ fun OnboardingScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 textAlign = TextAlign.Center
                             )
-                            Spacer(modifier = Modifier.height(32.dp))
+                            Spacer(modifier = Modifier.height(Spacing.large))
 
                             Box(
                                 modifier = Modifier
@@ -188,7 +197,7 @@ fun OnboardingScreen(
                                     )
                                 }
                             }
-                            Spacer(modifier = Modifier.height(32.dp))
+                            Spacer(modifier = Modifier.height(Spacing.large))
 
                             OutlinedTextField(
                                 value = nameInput,
@@ -222,7 +231,7 @@ fun OnboardingScreen(
                                 textAlign = TextAlign.Center,
                                 modifier = Modifier.fillMaxWidth()
                             )
-                            Spacer(modifier = Modifier.height(32.dp))
+                            Spacer(modifier = Modifier.height(Spacing.large))
 
                             val items = listOf(
                                 Triple(Icons.Rounded.AddCircle, "Add a habit", "Create daily or weekly routines tailored to your goals."),
@@ -234,7 +243,7 @@ fun OnboardingScreen(
                                 Card(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .padding(vertical = 6.dp),
+                                        .padding(vertical = Spacing.groupGap),
                                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
                                     shape = MaterialTheme.shapes.medium
                                 ) {
@@ -306,7 +315,7 @@ fun OnboardingScreen(
                                     }
                                 }
                             )
-                            Spacer(modifier = Modifier.height(12.dp))
+                            Spacer(modifier = Modifier.height(Spacing.groupGap))
 
                             // Permission 2: Exact Alarms
                             val alarmManager = remember { context.getSystemService(Context.ALARM_SERVICE) as AlarmManager }
@@ -332,7 +341,7 @@ fun OnboardingScreen(
                                     }
                                 }
                             )
-                            Spacer(modifier = Modifier.height(12.dp))
+                            Spacer(modifier = Modifier.height(Spacing.groupGap))
 
                             // Permission 3: Battery Background
                             val powerManager = remember { context.getSystemService(Context.POWER_SERVICE) as PowerManager }
@@ -361,7 +370,7 @@ fun OnboardingScreen(
             // Bottom action buttons
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(Spacing.groupGap)
             ) {
                 if (step > 1) {
                     OutlinedButton(

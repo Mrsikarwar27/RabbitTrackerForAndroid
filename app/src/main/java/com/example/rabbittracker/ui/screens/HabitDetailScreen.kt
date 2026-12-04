@@ -47,9 +47,12 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.rabbittracker.ui.HabitViewModel
 import com.example.rabbittracker.ui.IntervalTally
+import com.example.rabbittracker.ui.components.FloatingBarClearance
 import com.example.rabbittracker.ui.components.TopBar
+import com.example.rabbittracker.ui.components.floatingBarContentClearance
 import com.example.rabbittracker.ui.components.habitAccent
 import com.example.rabbittracker.ui.components.habitIcon
+import com.example.rabbittracker.ui.theme.Spacing
 import com.example.rabbittracker.utils.IntervalReminderEngine
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -152,28 +155,34 @@ fun HabitDetailScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.background)
-                .padding(horizontal = 16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
         ) {
             TopBar(title = "Habit Detail", userName = userName, userPhotoPath = userPhotoPath, onProfileClick = onNavigateToSettings)
-            Spacer(modifier = Modifier.height(40.dp))
-            Text(
-                text = "Habit not found",
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = "This habit may have been deleted.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Spacer(modifier = Modifier.height(16.dp))
-            Button(
-                onClick = onBack,
-                shape = MaterialTheme.shapes.medium
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = Spacing.screenHorizontal)
+                    .padding(bottom = floatingBarContentClearance()),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text("Go back")
+                Spacer(modifier = Modifier.height(Spacing.medium))
+                Text(
+                    text = "Habit not found",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Spacer(modifier = Modifier.height(Spacing.small))
+                Text(
+                    text = "This habit may have been deleted.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(modifier = Modifier.height(Spacing.sectionGap))
+                Button(
+                    onClick = onBack,
+                    shape = MaterialTheme.shapes.medium
+                ) {
+                    Text("Go back")
+                }
             }
         }
         return
@@ -184,7 +193,6 @@ fun HabitDetailScreen(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp)
     ) {
         TopBar(
             title = "Habit Detail",
@@ -215,10 +223,15 @@ fun HabitDetailScreen(
                 }
             }
         )
-        Spacer(modifier = Modifier.height(4.dp))
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = Spacing.screenHorizontal)
+        ) {
+        Spacer(modifier = Modifier.height(Spacing.medium))
 
         Text("HABIT DOSSIER", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(Spacing.groupGap))
 
         // Header card
         Card(
@@ -274,7 +287,7 @@ fun HabitDetailScreen(
                 }
             }
         }
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(Spacing.sectionGap))
 
         if (habit.intervalReminderEnabled) {
             Card(
@@ -309,7 +322,7 @@ fun HabitDetailScreen(
                     )
                 }
             }
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(Spacing.sectionGap))
         }
 
         if (whyText.isNotBlank() || whyPhotoPath.isNotBlank()) {
@@ -318,7 +331,7 @@ fun HabitDetailScreen(
                 photoPath = whyPhotoPath,
                 onEdit = onEdit
             )
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(Spacing.sectionGap))
         }
 
         if (suggestion != null) {
@@ -332,7 +345,7 @@ fun HabitDetailScreen(
                     viewModel.dismissAdaptiveSuggestion(habit.id)
                 }
             )
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(Spacing.sectionGap))
         } else if (confirmationText != null) {
             Surface(
                 shape = MaterialTheme.shapes.medium,
@@ -346,7 +359,7 @@ fun HabitDetailScreen(
                     modifier = Modifier.padding(14.dp)
                 )
             }
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(Spacing.sectionGap))
         }
 
         // 2x2 stat cards
@@ -374,7 +387,7 @@ fun HabitDetailScreen(
                 }
             }
         }
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(Spacing.sectionGap))
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             statList.drop(2).forEach { (label, value, _) ->
                 Card(
@@ -391,7 +404,7 @@ fun HabitDetailScreen(
                 }
             }
         }
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(Spacing.sectionGap))
 
         // Heatmap card (last 7 days)
         Card(
@@ -412,7 +425,7 @@ fun HabitDetailScreen(
                         Text("More", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(Spacing.sectionGap))
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
                     orderedDates.reversed().forEach { key ->
                         val done = isDoneOn(key)
@@ -441,7 +454,7 @@ fun HabitDetailScreen(
                 }
             }
         }
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(Spacing.sectionGap))
 
         // Recent History section
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -462,7 +475,7 @@ fun HabitDetailScreen(
             }
             Spacer(modifier = Modifier.height(8.dp))
         }
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(Spacing.sectionGap))
 
         // Edit Habit button
         Button(
@@ -478,7 +491,9 @@ fun HabitDetailScreen(
                 Text("Edit Habit")
             }
         }
-        Spacer(modifier = Modifier.height(88.dp))
+        Spacer(modifier = Modifier.height(Spacing.sectionGap))
+        }
+        FloatingBarClearance()
     }
 
     if (showDeleteDialog && habit != null) {

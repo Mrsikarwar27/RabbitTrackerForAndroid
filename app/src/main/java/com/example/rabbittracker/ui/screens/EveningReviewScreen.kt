@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -40,6 +41,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.rabbittracker.ui.HabitViewModel
+import com.example.rabbittracker.ui.components.FloatingBarClearance
+import com.example.rabbittracker.ui.theme.Spacing
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -81,8 +84,10 @@ fun EveningReviewScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
+            .statusBarsPadding()
             .verticalScroll(rememberScrollState())
-            .padding(16.dp)
+            .padding(horizontal = Spacing.screenHorizontal)
+            .padding(top = Spacing.screenTop)
     ) {
         // Header
         Row(
@@ -133,7 +138,7 @@ fun EveningReviewScreen(
                     fontWeight = FontWeight.SemiBold,
                     color = primaryColor
                 )
-                Spacer(modifier = Modifier.height(10.dp))
+                Spacer(modifier = Modifier.height(Spacing.groupGap))
                 Text(
                     text = closingLine,
                     style = MaterialTheme.typography.bodyMedium,
@@ -302,6 +307,6 @@ fun EveningReviewScreen(
             Text("Save and Finish")
         }
 
-        Spacer(modifier = Modifier.height(24.dp))
+        FloatingBarClearance()
     }
 }

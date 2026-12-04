@@ -26,8 +26,7 @@ fun BottomNav(
     val items = listOf(
         Screen.Today,
         Screen.Habits,
-        Screen.Statistics,
-        Screen.Calendar
+        Screen.Statistics
     )
     Box(
         modifier = Modifier

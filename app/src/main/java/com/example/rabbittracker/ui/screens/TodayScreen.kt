@@ -62,9 +62,11 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.rabbittracker.data.Habit
 import com.example.rabbittracker.ui.HabitViewModel
+import com.example.rabbittracker.ui.components.FloatingBarClearance
 import com.example.rabbittracker.ui.components.TopBar
 import com.example.rabbittracker.ui.components.habitAccent
 import com.example.rabbittracker.ui.components.habitIcon
+import com.example.rabbittracker.ui.theme.Spacing
 import com.example.rabbittracker.utils.tickVibrate
 import kotlinx.coroutines.delay
 import java.text.SimpleDateFormat
@@ -156,7 +158,6 @@ fun TodayScreen(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp)
     ) {
         TopBar(
             title = "Today",
@@ -164,7 +165,12 @@ fun TodayScreen(
             userPhotoPath = userPhotoPath,
             onProfileClick = onNavigateToSettings
         )
-        Spacer(modifier = Modifier.height(4.dp))
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = Spacing.screenHorizontal)
+        ) {
+        Spacer(modifier = Modifier.height(Spacing.medium))
 
         // Greeting + filter button
         Row(
@@ -196,7 +202,7 @@ fun TodayScreen(
                 )
             }
         }
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(Spacing.sectionGap))
 
         // Hook 2: Morning First Step Line
         val firstStepHabit = remember(habits, firstStepHabitId) {
@@ -227,7 +233,7 @@ fun TodayScreen(
                     )
                 }
             }
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(Spacing.sectionGap))
         }
 
         // Progress card using surfaceContainerLow
@@ -312,7 +318,7 @@ fun TodayScreen(
                 }
             }
         }
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(Spacing.sectionGap))
 
         // Hook 1: Evening Review Card (Visible 19:00+)
         val currentHour = remember { Calendar.getInstance().get(Calendar.HOUR_OF_DAY) }
@@ -326,7 +332,7 @@ fun TodayScreen(
                 firstStepTomorrowName = firstStepTomorrowName,
                 onOpenReview = onNavigateToEveningReview
             )
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(Spacing.sectionGap))
         }
 
         // Section: Today's Habits
@@ -346,42 +352,22 @@ fun TodayScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(Spacing.groupGap))
 
-        if (sortedHabits.isEmpty()) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 32.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                FloatingActionButton(
-                    onClick = onNavigateToCreate,
-                    modifier = Modifier.size(56.dp),
-                    shape = CircleShape,
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Add,
-                        contentDescription = "Add habit"
-                    )
-                }
-            }
-        } else {
-            sortedHabits.forEach { habit ->
-                val log = logs[habit.id]
-                val completed = log?.completed == true
-                HabitRowCard(
-                    habit = habit,
-                    completed = completed,
-                    onToggle = { viewModel.toggleHabit(habit.id) },
-                    onDetail = { onNavigateToDetail(habit.id) }
-                )
-                Spacer(modifier = Modifier.height(10.dp))
-            }
+        sortedHabits.forEach { habit ->
+            val log = logs[habit.id]
+            val completed = log?.completed == true
+            HabitRowCard(
+                habit = habit,
+                completed = completed,
+                onToggle = { viewModel.toggleHabit(habit.id) },
+                onDetail = { onNavigateToDetail(habit.id) }
+            )
+            Spacer(modifier = Modifier.height(Spacing.groupGap))
         }
-        Spacer(modifier = Modifier.height(88.dp))
+        Spacer(modifier = Modifier.height(Spacing.sectionGap))
+        }
+        FloatingBarClearance()
     }
 
     if (showFilterSheet) {

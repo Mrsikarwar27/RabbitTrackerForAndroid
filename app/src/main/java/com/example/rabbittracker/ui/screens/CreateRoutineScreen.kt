@@ -8,8 +8,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -47,7 +49,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.rabbittracker.data.Routine
 import com.example.rabbittracker.ui.HabitViewModel
+import com.example.rabbittracker.ui.components.FloatingBarClearance
 import com.example.rabbittracker.ui.components.habitIcon
+import com.example.rabbittracker.ui.theme.Spacing
 
 @Composable
 fun CreateRoutineScreen(
@@ -93,8 +97,11 @@ fun CreateRoutineScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
+            .imePadding()
+            .statusBarsPadding()
             .verticalScroll(rememberScrollState())
-            .padding(16.dp)
+            .padding(horizontal = Spacing.screenHorizontal)
+            .padding(top = Spacing.screenTop)
     ) {
         // Header
         Row(
@@ -118,7 +125,7 @@ fun CreateRoutineScreen(
                 )
             }
         }
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(Spacing.sectionGap))
 
         OutlinedTextField(
             value = name,
@@ -132,12 +139,12 @@ fun CreateRoutineScreen(
             ),
             shape = MaterialTheme.shapes.medium
         )
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(Spacing.sectionGap))
 
         // Selected & Ordered list with Up/Down buttons
         if (selectedHabitIds.isNotEmpty()) {
             Text("Selected Habits (Order in Routine)", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(Spacing.groupGap))
 
             selectedHabitIds.forEachIndexed { index, id ->
                 val habit = habits.find { it.id == id }
@@ -195,12 +202,12 @@ fun CreateRoutineScreen(
                     }
                 }
             }
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(Spacing.sectionGap))
         }
 
         // Available Habits Checkboxes
         Text("Select Habits (At least 2 required)", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(Spacing.groupGap))
 
         if (habits.isEmpty()) {
             Text("No habits available. Create some habits first.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -246,7 +253,7 @@ fun CreateRoutineScreen(
             }
         }
 
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(Spacing.sectionGap))
 
         Button(
             onClick = { save() },
@@ -264,7 +271,7 @@ fun CreateRoutineScreen(
         }
 
         if (existing != null) {
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(Spacing.groupGap))
             TextButton(
                 onClick = { showDeleteDialog = true },
                 modifier = Modifier.fillMaxWidth()
@@ -273,7 +280,7 @@ fun CreateRoutineScreen(
             }
         }
 
-        Spacer(modifier = Modifier.height(24.dp))
+        FloatingBarClearance()
     }
 
     if (showDeleteDialog && existing != null) {

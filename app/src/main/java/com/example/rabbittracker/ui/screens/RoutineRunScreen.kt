@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -41,8 +42,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.rabbittracker.ui.HabitViewModel
+import com.example.rabbittracker.ui.components.floatingBarContentClearance
 import com.example.rabbittracker.ui.components.habitAccent
 import com.example.rabbittracker.ui.components.habitIcon
+import com.example.rabbittracker.ui.theme.Spacing
 
 @Composable
 fun RoutineRunScreen(
@@ -72,7 +75,12 @@ fun RoutineRunScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.background)
-                .padding(24.dp),
+                .statusBarsPadding()
+                .padding(horizontal = Spacing.screenHorizontal)
+                .padding(
+                    top = Spacing.screenTop,
+                    bottom = floatingBarContentClearance()
+                ),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -92,7 +100,12 @@ fun RoutineRunScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
-            .padding(16.dp),
+            .statusBarsPadding()
+            .padding(horizontal = Spacing.screenHorizontal)
+            .padding(
+                top = Spacing.screenTop,
+                bottom = floatingBarContentClearance()
+            ),
         verticalArrangement = Arrangement.SpaceBetween
     ) {
         // Top Bar
@@ -120,7 +133,7 @@ fun RoutineRunScreen(
                     color = primaryColor
                 )
             }
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(Spacing.groupGap))
 
             if (!isFinished) {
                 LinearProgressIndicator(
@@ -132,7 +145,7 @@ fun RoutineRunScreen(
                     color = primaryColor,
                     trackColor = MaterialTheme.colorScheme.surfaceContainerHigh
                 )
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(Spacing.groupGap))
                 Text(
                     text = "Step ${currentIndex + 1} of $totalSteps",
                     style = MaterialTheme.typography.labelMedium,
@@ -172,14 +185,14 @@ fun RoutineRunScreen(
                             modifier = Modifier.size(40.dp)
                         )
                     }
-                    Spacer(modifier = Modifier.height(20.dp))
+                    Spacer(modifier = Modifier.height(Spacing.sectionGap))
                     Text(
                         text = currentHabit.name,
                         style = MaterialTheme.typography.headlineSmall,
                         color = MaterialTheme.colorScheme.onSurface,
                         textAlign = androidx.compose.ui.text.style.TextAlign.Center
                     )
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(Spacing.groupGap))
                     Surface(
                         shape = MaterialTheme.shapes.small,
                         color = MaterialTheme.colorScheme.surfaceContainerHigh
@@ -192,7 +205,7 @@ fun RoutineRunScreen(
                         )
                     }
                     if (isAlreadyDone) {
-                        Spacer(modifier = Modifier.height(16.dp))
+                        Spacer(modifier = Modifier.height(Spacing.sectionGap))
                         Surface(
                             shape = MaterialTheme.shapes.small,
                             color = MaterialTheme.colorScheme.primaryContainer
@@ -237,13 +250,13 @@ fun RoutineRunScreen(
                             modifier = Modifier.size(48.dp)
                         )
                     }
-                    Spacer(modifier = Modifier.height(20.dp))
+                    Spacer(modifier = Modifier.height(Spacing.sectionGap))
                     Text(
                         text = "Routine Complete",
                         style = MaterialTheme.typography.headlineSmall,
                         color = MaterialTheme.colorScheme.onSurface
                     )
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(Spacing.groupGap))
                     Text(
                         text = "$totalDone of $totalSteps done",
                         style = MaterialTheme.typography.titleMedium,
@@ -274,7 +287,7 @@ fun RoutineRunScreen(
                 ) {
                     Text(if (isAlreadyDone) "Next" else "Done — Next")
                 }
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(Spacing.groupGap))
                 TextButton(
                     onClick = { currentIndex++ },
                     modifier = Modifier.fillMaxWidth()
@@ -292,7 +305,6 @@ fun RoutineRunScreen(
                     Text("Back")
                 }
             }
-            Spacer(modifier = Modifier.height(24.dp))
         }
     }
 }

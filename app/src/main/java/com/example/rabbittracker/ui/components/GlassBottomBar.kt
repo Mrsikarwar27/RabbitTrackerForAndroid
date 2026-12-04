@@ -16,11 +16,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -45,6 +46,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import com.example.rabbittracker.ui.theme.Spacing
 import kotlin.math.abs
 
 @Composable
@@ -56,8 +58,7 @@ fun GlassBottomBar(
     val items = listOf(
         Screen.Today,
         Screen.Habits,
-        Screen.Statistics,
-        Screen.Calendar
+        Screen.Statistics
     )
 
     val isDark = MaterialTheme.colorScheme.background.red < 0.5f
@@ -71,19 +72,24 @@ fun GlassBottomBar(
     val tabCount = items.size
     val gap = 6.dp
 
+    // The centre "+" occupies its own cell between the tabs.
+    val plusIndex = (tabCount + 1) / 2
+    val cellCount = tabCount + 1
+    val selectedCell = if (selectedIndex < plusIndex) selectedIndex else selectedIndex + 1
+
     val density = LocalDensity.current
     val gapPx = with(density) { gap.toPx() }
 
     var rowSize by remember { mutableStateOf(IntSize.Zero) }
     val rowWidth = rowSize.width.toFloat()
-    val tabWidthPx = if (rowWidth > 0f) (rowWidth - gapPx * (tabCount - 1)) / tabCount else 0f
-    val tabStepPx = if (rowWidth > 0f) (rowWidth + gapPx) / tabCount else 0f
+    val tabWidthPx = if (rowWidth > 0f) (rowWidth - gapPx * (cellCount - 1)) / cellCount else 0f
+    val cellStepPx = if (rowWidth > 0f) (rowWidth + gapPx) / cellCount else 0f
 
     val indicatorOffset = remember { Animatable(0f) }
     var positioned by remember { mutableStateOf(false) }
-    LaunchedEffect(tabStepPx, selectedIndex) {
-        if (tabStepPx <= 0f) return@LaunchedEffect
-        val target = selectedIndex.coerceAtLeast(0) * tabStepPx
+    LaunchedEffect(cellStepPx, selectedCell) {
+        if (cellStepPx <= 0f) return@LaunchedEffect
+        val target = selectedCell.coerceAtLeast(0) * cellStepPx
         if (!positioned) {
             indicatorOffset.snapTo(target)
             positioned = true
@@ -95,9 +101,9 @@ fun GlassBottomBar(
         }
     }
 
-    val lag = if (tabStepPx > 0f) {
-        val target = selectedIndex.coerceAtLeast(0) * tabStepPx
-        (abs(target - indicatorOffset.value) / tabStepPx).coerceIn(0f, 1f)
+    val lag = if (cellStepPx > 0f) {
+        val target = selectedCell.coerceAtLeast(0) * cellStepPx
+        (abs(target - indicatorOffset.value) / cellStepPx).coerceIn(0f, 1f)
     } else {
         0f
     }
@@ -108,9 +114,8 @@ fun GlassBottomBar(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 19.dp)
-            .navigationBarsPadding()
-            .padding(bottom = 6.dp)
+            .padding(horizontal = Spacing.bottomBarGutter)
+            .padding(bottom = floatingBarBottomGap())
     ) {
         val haptic = LocalHapticFeedback.current
 
@@ -160,49 +165,96 @@ fun GlassBottomBar(
                     horizontalArrangement = Arrangement.spacedBy(gap),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    items.forEach { item ->
-                        val selected = currentRoute == item.route
-                        val interactionSource = remember { MutableInteractionSource() }
-                        val isPressed by interactionSource.collectIsPressedAsState()
-                        val scale by animateFloatAsState(
-                            targetValue = if (isPressed) 0.92f else 1f,
-                            animationSpec = spring(
-                                dampingRatio = Spring.DampingRatioMediumBouncy,
-                                stiffness = Spring.StiffnessLow
-                            ),
-                            label = "tab_scale"
-                        )
+                    (0 until cellCount).forEach { cell ->
+                        if (cell == plusIndex) {
+                            val interactionSource = remember { MutableInteractionSource() }
+                            val isPressed by interactionSource.collectIsPressedAsState()
+                            val scale by animateFloatAsState(
+                                targetValue = if (isPressed) 0.92f else 1f,
+                                animationSpec = spring(
+                                    dampingRatio = Spring.DampingRatioMediumBouncy,
+                                    stiffness = Spring.StiffnessLow
+                                ),
+                                label = "plus_scale"
+                            )
 
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .scale(scale)
-                                .clip(indicatorShape)
-                                .clickable(
-                                    interactionSource = interactionSource,
-                                    indication = null
-                                ) {
-                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                    onNavigate(item.route)
-                                }
-                                .padding(vertical = 8.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Column(
-                                horizontalAlignment = Alignment.CenterHorizontally
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .scale(scale)
+                                    .clip(indicatorShape)
+                                    .clickable(
+                                        interactionSource = interactionSource,
+                                        indication = null
+                                    ) {
+                                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                        onNavigate("create_habit")
+                                    }
+                                    .padding(vertical = 8.dp),
+                                contentAlignment = Alignment.Center
                             ) {
-                                Icon(
-                                    imageVector = item.icon,
-                                    contentDescription = item.label,
-                                    tint = textColor,
-                                    modifier = Modifier.size(24.dp)
-                                )
-                                Spacer(modifier = Modifier.height(2.dp))
-                                Text(
-                                    text = item.label,
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = textColor
-                                )
+                                Column(
+                                    horizontalAlignment = Alignment.CenterHorizontally
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Add,
+                                        contentDescription = "Add habit",
+                                        tint = textColor,
+                                        modifier = Modifier.size(24.dp)
+                                    )
+                                    Spacer(modifier = Modifier.height(2.dp))
+                                    Text(
+                                        text = "Add",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = textColor
+                                    )
+                                }
+                            }
+                        } else {
+                            val item = items[if (cell < plusIndex) cell else cell - 1]
+                            val selected = currentRoute == item.route
+                            val interactionSource = remember { MutableInteractionSource() }
+                            val isPressed by interactionSource.collectIsPressedAsState()
+                            val scale by animateFloatAsState(
+                                targetValue = if (isPressed) 0.92f else 1f,
+                                animationSpec = spring(
+                                    dampingRatio = Spring.DampingRatioMediumBouncy,
+                                    stiffness = Spring.StiffnessLow
+                                ),
+                                label = "tab_scale"
+                            )
+
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .scale(scale)
+                                    .clip(indicatorShape)
+                                    .clickable(
+                                        interactionSource = interactionSource,
+                                        indication = null
+                                    ) {
+                                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                        onNavigate(item.route)
+                                    }
+                                    .padding(vertical = 8.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Column(
+                                    horizontalAlignment = Alignment.CenterHorizontally
+                                ) {
+                                    Icon(
+                                        imageVector = item.icon,
+                                        contentDescription = item.label,
+                                        tint = textColor,
+                                        modifier = Modifier.size(24.dp)
+                                    )
+                                    Spacer(modifier = Modifier.height(2.dp))
+                                    Text(
+                                        text = item.label,
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = textColor
+                                    )
+                                }
                             }
                         }
                     }
