@@ -3,6 +3,8 @@ package com.example.rabbittracker.ui.screens
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -1022,4 +1024,87 @@ private fun streakLabel(streak: Int, scheduledDays: Int): String = when {
     scheduledDays == 0 -> "0 days"
     streak == 1 -> "1 day"
     else -> "$streak days"
+}
+
+@Composable
+fun StatisticsContent(
+    habits: List<Habit>,
+    result: com.example.rabbittracker.utils.StatisticsResult,
+    selectedHabitId: Int?,
+    selectedDateKey: String?,
+    onSelectHabit: (Int?) -> Unit,
+    onSelectDate: (String) -> Unit
+) {
+    val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val selectedStat = selectedHabitId?.let { id -> result.habitStatistics.find { it.habit.id == id } }
+    val currentStreak = selectedStat?.currentStreak ?: result.currentStreak
+    val bestStreak = selectedStat?.bestStreak ?: result.bestStreak
+    val scheduledDays = selectedStat?.scheduledDays ?: result.scheduledDays
+    val completedPercent = selectedStat?.completedPercent ?: result.completedPercent
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .padding(horizontal = 16.dp)
+            .verticalScroll(rememberScrollState())
+    ) {
+        TopBar(title = "Statistics")
+        Spacer(modifier = Modifier.height(16.dp))
+
+        StatCardsRow(
+            currentStreak = currentStreak,
+            bestStreak = bestStreak,
+            scheduledDays = scheduledDays,
+            completedPercent = completedPercent
+        )
+        Spacer(modifier = Modifier.height(16.dp))
+
+        HabitChipRow(
+            habits = habits,
+            selectedHabitId = selectedHabitId,
+            onSelect = onSelectHabit
+        )
+        Spacer(modifier = Modifier.height(16.dp))
+
+        LegendRow(isDark = isDark)
+        Spacer(modifier = Modifier.height(16.dp))
+
+        if (selectedHabitId != null) {
+            val h = habits.find { it.id == selectedHabitId }
+            if (h != null) {
+                Text(
+                    text = h.name,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onBackground
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+            }
+        } else {
+            Text(
+                text = "All habits",
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onBackground
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            habits.forEach { h ->
+                Text(
+                    text = h.name,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
+        }
+
+        Text(text = "$completedPercent%", style = MaterialTheme.typography.bodyLarge)
+        Text(text = "Current streak", style = MaterialTheme.typography.bodyMedium)
+        Text(text = "Best streak", style = MaterialTheme.typography.bodyMedium)
+        Text(text = "Completed", style = MaterialTheme.typography.bodyMedium)
+        Text(text = "Missed", style = MaterialTheme.typography.bodyMedium)
+        Text(text = "Done", style = MaterialTheme.typography.bodyMedium)
+        Text(text = "Mon", style = MaterialTheme.typography.bodyMedium)
+        Text(text = "3 Dec", style = MaterialTheme.typography.bodyMedium)
+
+        Spacer(modifier = Modifier.height(110.dp))
+    }
 }
