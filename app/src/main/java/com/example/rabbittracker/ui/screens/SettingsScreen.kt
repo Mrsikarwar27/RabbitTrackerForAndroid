@@ -12,6 +12,7 @@ import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import com.example.rabbittracker.ui.components.ProfileCropScreen
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -102,10 +103,26 @@ fun SettingsScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
 
+    var pendingCropUri by remember { mutableStateOf<Uri?>(null) }
+
+    if (pendingCropUri != null) {
+        ProfileCropScreen(
+            imageUri = pendingCropUri!!,
+            onCancel = { pendingCropUri = null },
+            onSave = { savedPath ->
+                viewModel.setProfile(userName, savedPath)
+                pendingCropUri = null
+            }
+        )
+        return
+    }
+
     val photoPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
     ) { uri: Uri? ->
-        uri?.let { viewModel.saveProfilePhoto(context, it) }
+        if (uri != null) {
+            pendingCropUri = uri
+        }
     }
 
     val permissionLauncher = rememberLauncherForActivityResult(
@@ -178,7 +195,7 @@ fun SettingsScreen(
                         ProfileAvatar(
                             userName = userName,
                             userPhotoPath = userPhotoPath,
-                            size = 54.dp,
+                            size = 144.dp,
                             onClick = {
                                 photoPickerLauncher.launch(
                                     PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)

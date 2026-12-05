@@ -167,7 +167,7 @@ fun OnboardingScreen(
 
                             Box(
                                 modifier = Modifier
-                                    .size(96.dp)
+                                    .size(144.dp)
                                     .clickable {
                                         photoPickerLauncher.launch(
                                             PickVisualMediaRequest(
@@ -180,7 +180,7 @@ fun OnboardingScreen(
                                 ProfileAvatar(
                                     userName = nameInput,
                                     userPhotoPath = photoPath,
-                                    size = 96.dp
+                                    size = 144.dp
                                 )
                                 Box(
                                     modifier = Modifier

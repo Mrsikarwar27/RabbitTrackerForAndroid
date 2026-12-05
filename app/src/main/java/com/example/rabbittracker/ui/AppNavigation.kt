@@ -67,10 +67,7 @@ fun AppNavigation(
                 viewModel = viewModel,
                 onNavigateToCreate = { navController.navigate("create_habit") },
                 onNavigateToDetail = { id -> navController.navigate("habit_detail/$id") },
-                onNavigateToSettings = { navController.navigate("settings") },
-                onNavigateToCreateRoutine = { navController.navigate("create_routine") },
-                onStartRoutine = { routineId -> navController.navigate("run_routine/$routineId") },
-                onEditRoutine = { routineId -> navController.navigate("create_routine?routineId=$routineId") }
+                onNavigateToSettings = { navController.navigate("settings") }
             )
         }
         composable(

@@ -1,47 +1,56 @@
 package com.example.rabbittracker.ui.screens
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.CheckBoxOutlineBlank
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.NaturePeople
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Badge
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -61,28 +70,37 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.rabbittracker.data.Habit
 import com.example.rabbittracker.ui.HabitViewModel
 import com.example.rabbittracker.ui.components.FloatingBarClearance
-import com.example.rabbittracker.ui.components.RoutinesSection
 import com.example.rabbittracker.ui.components.TopBar
 import com.example.rabbittracker.ui.components.habitAccent
 import com.example.rabbittracker.ui.components.habitIcon
 import com.example.rabbittracker.ui.theme.Spacing
 import com.example.rabbittracker.utils.tickVibrate
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HabitsScreen(
     viewModel: HabitViewModel,
     onNavigateToCreate: () -> Unit,
     onNavigateToDetail: (Int) -> Unit,
-    onNavigateToSettings: () -> Unit = {},
-    onNavigateToCreateRoutine: () -> Unit = {},
-    onStartRoutine: (String) -> Unit = {},
-    onEditRoutine: (String) -> Unit = {}
+    onNavigateToSettings: () -> Unit = {}
 ) {
     val habits by viewModel.habits.collectAsStateWithLifecycle()
     val logs by viewModel.logs.collectAsStateWithLifecycle()
-    val routines by viewModel.routines.collectAsStateWithLifecycle()
     val userName by viewModel.userName.collectAsStateWithLifecycle()
     val userPhotoPath by viewModel.userPhotoPath.collectAsStateWithLifecycle()
+
+    var selectionMode by remember { mutableStateOf(false) }
+    var selectedIds by remember { mutableStateOf<Set<Int>>(emptySet()) }
+    var showDeleteDialog by remember { mutableStateOf(false) }
+
+    val toggleSelection: (Int) -> Unit = { id ->
+        selectedIds = if (id in selectedIds) selectedIds - id else selectedIds + id
+    }
+
+    BackHandler(enabled = selectionMode) {
+        selectionMode = false
+        selectedIds = emptySet()
+    }
 
     var query by remember { mutableStateOf("") }
     var selectedFilter by remember { mutableStateOf("All") }
@@ -98,9 +116,7 @@ fun HabitsScreen(
         matchesQuery && matchesFilter
     }
 
-    val sortedHabits = remember(filtered, logs) {
-        filtered.sortedBy { habit -> logs[habit.id]?.completed == true }
-    }
+    val sortedHabits = filtered
 
     val doneCount = habits.count { habit ->
         val log = logs[habit.id]
@@ -122,23 +138,25 @@ fun HabitsScreen(
             .imePadding()
             .verticalScroll(rememberScrollState())
     ) {
-        TopBar(title = "Habits", userName = userName, userPhotoPath = userPhotoPath, onProfileClick = onNavigateToSettings)
+        if (selectionMode) {
+            SelectionTopBar(
+                selectedCount = selectedIds.size,
+                onClose = {
+                    selectionMode = false
+                    selectedIds = emptySet()
+                },
+                onDelete = { showDeleteDialog = true },
+                deleteEnabled = selectedIds.isNotEmpty()
+            )
+        } else {
+            TopBar(title = "Habits", userName = userName, userPhotoPath = userPhotoPath, onProfileClick = onNavigateToSettings)
+        }
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = Spacing.screenHorizontal)
         ) {
         Spacer(modifier = Modifier.height(Spacing.medium))
-
-        // Routines Section at the top of Habits screen
-        RoutinesSection(
-            routines = routines,
-            habits = habits,
-            logs = logs,
-            onStartRoutine = onStartRoutine,
-            onCreateRoutine = onNavigateToCreateRoutine,
-            onEditRoutine = onEditRoutine
-        )
 
         // Search field
         OutlinedTextField(
@@ -209,7 +227,7 @@ fun HabitsScreen(
                 Spacer(modifier = Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text("Daily Momentum", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
-                    Text("$doneCount of ${habits.size} routines completed", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text("$doneCount of ${habits.size} habits completed", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 Box(modifier = Modifier.size(40.dp), contentAlignment = Alignment.Center) {
                     Canvas(modifier = Modifier.fillMaxSize()) {
@@ -244,8 +262,23 @@ fun HabitsScreen(
             HabitDetailRow(
                 habit = habit,
                 completed = logs[habit.id]?.completed == true,
-                onToggleDone = { viewModel.toggleHabit(habit.id) },
-                onDetail = { onNavigateToDetail(habit.id) }
+                selectionMode = selectionMode,
+                selected = habit.id in selectedIds,
+                onToggleDone = {
+                    if (selectionMode) toggleSelection(habit.id) else viewModel.toggleHabit(habit.id)
+                },
+                onToggleSelected = { toggleSelection(habit.id) },
+                onClick = {
+                    if (selectionMode) toggleSelection(habit.id) else onNavigateToDetail(habit.id)
+                },
+                onLongClick = {
+                    if (selectionMode) {
+                        toggleSelection(habit.id)
+                    } else {
+                        selectionMode = true
+                        selectedIds = setOf(habit.id)
+                    }
+                }
             )
             Spacer(modifier = Modifier.height(Spacing.groupGap))
         }
@@ -253,14 +286,94 @@ fun HabitsScreen(
         }
         FloatingBarClearance()
     }
+
+    if (showDeleteDialog) {
+        val count = selectedIds.size
+        AlertDialog(
+            onDismissRequest = { showDeleteDialog = false },
+            title = {
+                Text(if (count == 1) "Delete 1 habit?" else "Delete $count habits?")
+            },
+            text = { Text("This cannot be undone.") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showDeleteDialog = false
+                        val toDelete = habits.filter { it.id in selectedIds }
+                        selectionMode = false
+                        selectedIds = emptySet()
+                        viewModel.deleteHabits(toDelete)
+                    }
+                ) {
+                    Text("Delete", color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDeleteDialog = false }) {
+                    Text("Cancel")
+                }
+            }
+        )
+    }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SelectionTopBar(
+    selectedCount: Int,
+    onClose: () -> Unit,
+    onDelete: () -> Unit,
+    deleteEnabled: Boolean
+) {
+    TopAppBar(
+        windowInsets = WindowInsets.statusBars,
+        navigationIcon = {
+            IconButton(onClick = onClose) {
+                Icon(
+                    imageVector = Icons.Rounded.Close,
+                    contentDescription = "Exit selection mode"
+                )
+            }
+        },
+        title = {
+            Text(
+                text = if (selectedCount == 1) "1 selected" else "$selectedCount selected",
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onBackground
+            )
+        },
+        actions = {
+            TextButton(onClick = onDelete, enabled = deleteEnabled) {
+                Text(
+                    text = "Delete",
+                    color = if (deleteEnabled) {
+                        MaterialTheme.colorScheme.error
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    }
+                )
+            }
+        },
+        colors = TopAppBarDefaults.topAppBarColors(
+            containerColor = MaterialTheme.colorScheme.background,
+            titleContentColor = MaterialTheme.colorScheme.onBackground,
+            navigationIconContentColor = MaterialTheme.colorScheme.onBackground,
+            actionIconContentColor = MaterialTheme.colorScheme.onBackground
+        )
+    )
+}
+
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun HabitDetailRow(
     habit: Habit,
     completed: Boolean,
+    selectionMode: Boolean,
+    selected: Boolean,
     onToggleDone: () -> Unit,
-    onDetail: () -> Unit
+    onToggleSelected: () -> Unit,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit
 ) {
     val context = LocalContext.current
     var wasCompleted by remember { mutableStateOf(completed) }
@@ -285,13 +398,24 @@ fun HabitDetailRow(
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { onDetail() },
+            .combinedClickable(
+                onClick = onClick,
+                onLongClick = onLongClick
+            ),
         colors = CardDefaults.cardColors(containerColor = animatedCardColor),
         shape = MaterialTheme.shapes.medium
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+                    if (selectionMode) {
+                        Checkbox(
+                            checked = selected,
+                            onCheckedChange = { onToggleSelected() },
+                            modifier = Modifier.size(24.dp)
+                        )
+                        Spacer(modifier = Modifier.width(10.dp))
+                    }
                     Box(
                         modifier = Modifier
                             .size(44.dp)
@@ -343,7 +467,10 @@ fun HabitDetailRow(
                 Surface(
                     modifier = Modifier
                         .clip(RoundedCornerShape(6.dp))
-                        .clickable { onToggleDone() },
+                        .combinedClickable(
+                            onClick = onToggleDone,
+                            onLongClick = onLongClick
+                        ),
                     color = if (completed) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHigh,
                     shadowElevation = 0.dp
                 ) {

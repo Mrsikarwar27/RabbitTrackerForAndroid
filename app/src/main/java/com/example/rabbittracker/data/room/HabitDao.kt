@@ -9,7 +9,7 @@ import androidx.room.Update
 
 @Dao
 interface HabitDao {
-    @Query("SELECT * FROM habits")
+    @Query("SELECT * FROM habits ORDER BY id DESC")
     suspend fun getAll(): List<HabitEntity>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)

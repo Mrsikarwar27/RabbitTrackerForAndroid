@@ -228,9 +228,12 @@ class HabitViewModel(app: Application) : AndroidViewModel(app) {
     fun removeProfilePhoto(context: android.content.Context) {
         viewModelScope.launch {
             try {
-                val file = java.io.File(context.filesDir, "profile.jpg")
-                if (file.exists()) file.delete()
+                listOf("profile_photo.jpg", "profile.jpg").forEach { fileName ->
+                    val file = java.io.File(context.filesDir, fileName)
+                    if (file.exists()) file.delete()
+                }
             } catch (_: Exception) {}
+            com.example.rabbittracker.ui.components.ProfileStore.notifyPhotoChanged()
             prefsRepo.setUserPhotoPath("")
         }
     }
@@ -412,15 +415,28 @@ class HabitViewModel(app: Application) : AndroidViewModel(app) {
 
     fun deleteHabit(habit: Habit) {
         viewModelScope.launch {
-            val context = getApplication<Application>()
-            NotificationHelper.cancelHabitAlarm(context, habit.id)
-            com.example.rabbittracker.utils.IntervalReminderScheduler.cancel(context, habit.id)
-            habitWhyStore.deleteWhy(habit.id)
-            repo.deleteIntervalOccurrencesForHabit(habit.id)
-            repo.deleteLogsForHabit(habit.id)
-            repo.deleteHabit(habit.toEntity())
+            deleteHabitInternal(habit)
             refresh()
         }
+    }
+
+    /** Deletes all [habits] in one batch, reusing the single-habit delete logic. */
+    fun deleteHabits(habits: List<Habit>) {
+        if (habits.isEmpty()) return
+        viewModelScope.launch {
+            habits.forEach { deleteHabitInternal(it) }
+            refresh()
+        }
+    }
+
+    private suspend fun deleteHabitInternal(habit: Habit) {
+        val context = getApplication<Application>()
+        NotificationHelper.cancelHabitAlarm(context, habit.id)
+        com.example.rabbittracker.utils.IntervalReminderScheduler.cancel(context, habit.id)
+        habitWhyStore.deleteWhy(habit.id)
+        repo.deleteIntervalOccurrencesForHabit(habit.id)
+        repo.deleteLogsForHabit(habit.id)
+        repo.deleteHabit(habit.toEntity())
     }
 
     private val routinesStore by lazy { com.example.rabbittracker.data.RoutinesStore(getApplication()) }

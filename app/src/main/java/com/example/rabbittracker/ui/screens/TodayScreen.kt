@@ -134,9 +134,7 @@ fun TodayScreen(
         matchesCategory && matchesStatus
     }
 
-    val sortedHabits = remember(filteredHabits, logs) {
-        filteredHabits.sortedBy { habit -> logs[habit.id]?.completed == true }
-    }
+    val sortedHabits = filteredHabits
 
     val doneCount = habits.count { habit ->
         val log = logs[habit.id]

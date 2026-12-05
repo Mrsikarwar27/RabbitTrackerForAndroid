@@ -4,6 +4,9 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
 import java.io.File
 import java.io.FileOutputStream
 
@@ -12,6 +15,17 @@ object ProfileStore {
     private const val KEY_NAME = "profile_name"
     private const val KEY_PHOTO_PATH = "profile_photo_path"
     private const val PHOTO_FILE_NAME = "profile_photo.jpg"
+
+    /**
+     * Bumped whenever the profile photo file is rewritten at the same path.
+     * Observers use it as a cache key so they re-decode the new contents.
+     */
+    var photoVersion by mutableIntStateOf(0)
+        private set
+
+    fun notifyPhotoChanged() {
+        photoVersion++
+    }
 
     fun saveProfile(context: Context, name: String, photoUri: Uri?) {
         val savedPath = photoUri?.let { savePhoto(context, it) }

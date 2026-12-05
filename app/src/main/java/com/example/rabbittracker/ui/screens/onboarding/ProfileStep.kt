@@ -1,11 +1,11 @@
 package com.example.rabbittracker.ui.screens.onboarding
 
-import android.app.Activity
 import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import com.example.rabbittracker.ui.components.ProfileCropScreen
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
@@ -68,7 +68,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.rabbittracker.ui.components.ProfileStore
 import com.example.rabbittracker.ui.theme.Spacing
-import com.yalantis.ucrop.UCrop
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -100,54 +99,27 @@ fun ProfileStep(
         }
     }
 
-    val cropLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.StartActivityForResult()
-    ) { result ->
-        if (result.resultCode == Activity.RESULT_OK) {
-            val resultUri = result.data?.let { UCrop.getOutput(it) }
-            if (resultUri != null) {
-                ProfileStore.savePhoto(context, resultUri)?.let { savedPath ->
-                    photoPath = savedPath
-                    photoVersion++
-                    onDraftChange(nameInput, savedPath)
-                }
+    var pendingCropUri by remember { mutableStateOf<Uri?>(null) }
+
+    if (pendingCropUri != null) {
+        ProfileCropScreen(
+            imageUri = pendingCropUri!!,
+            onCancel = { pendingCropUri = null },
+            onSave = { savedPath ->
+                photoPath = savedPath
+                photoVersion++
+                onDraftChange(nameInput, savedPath)
+                pendingCropUri = null
             }
-        }
+        )
+        return
     }
 
     val photoPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
     ) { uri ->
         if (uri != null) {
-            val destinationUri = Uri.fromFile(File(context.cacheDir, "cropped_profile.jpg"))
-            val options = UCrop.Options().apply {
-                setCircleDimmedLayer(true)
-                setShowCropGrid(false)
-                setShowCropFrame(false)
-                setFreeStyleCropEnabled(false)
-                setToolbarColor(0xFFE4572E.toInt())
-                setStatusBarColor(0xFFE4572E.toInt())
-                setToolbarWidgetColor(android.graphics.Color.WHITE)
-                setActiveControlsWidgetColor(0xFFE4572E.toInt())
-                setDimmedLayerColor(0xBB000000.toInt())
-                setToolbarTitle("Crop photo")
-            }
-            val launchedCrop = runCatching {
-                val intent = UCrop.of(uri, destinationUri)
-                    .withAspectRatio(1f, 1f)
-                    .withMaxResultSize(512, 512)
-                    .withOptions(options)
-                    .getIntent(context)
-                cropLauncher.launch(intent)
-            }.isSuccess
-
-            if (!launchedCrop) {
-                ProfileStore.savePhoto(context, uri)?.let { savedPath ->
-                    photoPath = savedPath
-                    photoVersion++
-                    onDraftChange(nameInput, savedPath)
-                }
-            }
+            pendingCropUri = uri
         }
     }
 
@@ -200,14 +172,14 @@ fun ProfileStep(
             ) {
                 Box(
                     modifier = Modifier
-                        .size(120.dp)
+                        .size(152.dp)
                         .clickable(role = Role.Button, onClick = openPhotoPicker),
                     contentAlignment = Alignment.Center
                 ) {
                     val dark = isOnboardingDark()
                     Box(
                         modifier = Modifier
-                            .size(112.dp)
+                            .size(144.dp)
                             .shadow(
                                 elevation = 8.dp,
                                 shape = CircleShape,
@@ -231,7 +203,7 @@ fun ProfileStep(
                                 Image(
                                     bitmap = bitmap,
                                     contentDescription = "Profile photo",
-                                    contentScale = ContentScale.Crop,
+                                    contentScale = ContentScale.FillBounds,
                                     modifier = Modifier
                                         .fillMaxSize()
                                         .clip(CircleShape)
@@ -245,7 +217,7 @@ fun ProfileStep(
                                         imageVector = Icons.Rounded.Person,
                                         contentDescription = "Profile photo",
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-                                        modifier = Modifier.size(50.dp)
+                                        modifier = Modifier.size(64.dp)
                                     )
                                 }
                             }
@@ -257,7 +229,7 @@ fun ProfileStep(
                         modifier = Modifier
                             .align(Alignment.BottomEnd)
                             .padding(2.dp)
-                            .size(36.dp)
+                            .size(40.dp)
                             .shadow(elevation = 4.dp, shape = CircleShape)
                             .clip(CircleShape)
                             .background(OnboardingOrange)
@@ -273,7 +245,7 @@ fun ProfileStep(
                             imageVector = Icons.Rounded.CameraAlt,
                             contentDescription = "Add photo",
                             tint = Color.White,
-                            modifier = Modifier.size(17.dp)
+                            modifier = Modifier.size(18.dp)
                         )
                     }
                 }

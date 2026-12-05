@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.AddCircle
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -65,17 +66,29 @@ fun GlassBottomBar(
     val surfaceTint = if (isDark) Color(0xFF1E1B18).copy(alpha = 0.88f) else Color(0xFFF8F3ED).copy(alpha = 0.88f)
     val borderColor = if (isDark) Color.White.copy(alpha = 0.18f) else Color.White.copy(alpha = 0.35f)
     val textColor = if (isDark) Color.White else Color.Black
+    val selectedAccentColor = MaterialTheme.colorScheme.primary
     val indicatorColor = if (isDark) Color.White.copy(alpha = 0.14f) else Color.White.copy(alpha = 0.5f)
     val indicatorShape = RoundedCornerShape(percent = 50)
 
-    val selectedIndex = items.indexOfFirst { it.route == currentRoute }
     val tabCount = items.size
     val gap = 6.dp
 
     // The centre "+" occupies its own cell between the tabs.
     val plusIndex = (tabCount + 1) / 2
     val cellCount = tabCount + 1
-    val selectedCell = if (selectedIndex < plusIndex) selectedIndex else selectedIndex + 1
+
+    val selectedCell = when {
+        currentRoute.startsWith("create_habit") -> plusIndex
+        else -> {
+            val idx = items.indexOfFirst { it.route == currentRoute }
+            if (idx < 0) 0 else if (idx < plusIndex) idx else idx + 1
+        }
+    }
+
+    // While the Add item is tapped we first move the bubble there, then open
+    // the Add Habit screen once the bouncy animation finishes.
+    var plusPending by remember { mutableStateOf(false) }
+    val indicatorCell = if (plusPending) plusIndex else selectedCell
 
     val density = LocalDensity.current
     val gapPx = with(density) { gap.toPx() }
@@ -87,9 +100,9 @@ fun GlassBottomBar(
 
     val indicatorOffset = remember { Animatable(0f) }
     var positioned by remember { mutableStateOf(false) }
-    LaunchedEffect(cellStepPx, selectedCell) {
+    LaunchedEffect(cellStepPx, indicatorCell) {
         if (cellStepPx <= 0f) return@LaunchedEffect
-        val target = selectedCell.coerceAtLeast(0) * cellStepPx
+        val target = indicatorCell.coerceAtLeast(0) * cellStepPx
         if (!positioned) {
             indicatorOffset.snapTo(target)
             positioned = true
@@ -99,10 +112,13 @@ fun GlassBottomBar(
                 animationSpec = spring(dampingRatio = 0.72f, stiffness = 320f)
             )
         }
+        if (plusPending && indicatorCell == plusIndex) {
+            onNavigate("create_habit")
+        }
     }
 
     val lag = if (cellStepPx > 0f) {
-        val target = selectedCell.coerceAtLeast(0) * cellStepPx
+        val target = indicatorCell.coerceAtLeast(0) * cellStepPx
         (abs(target - indicatorOffset.value) / cellStepPx).coerceIn(0f, 1f)
     } else {
         0f
@@ -140,7 +156,7 @@ fun GlassBottomBar(
             ) {
                 // Background layer: one full-tab indicator pill behind the tab Row.
                 Box(modifier = Modifier.matchParentSize()) {
-                    if (selectedIndex >= 0 && tabWidthPx > 0f && rowSize.height > 0) {
+                    if (indicatorCell >= 0 && tabWidthPx > 0f && rowSize.height > 0) {
                         Box(
                             modifier = Modifier
                                 .align(Alignment.CenterStart)
@@ -167,6 +183,7 @@ fun GlassBottomBar(
                 ) {
                     (0 until cellCount).forEach { cell ->
                         if (cell == plusIndex) {
+                            val plusSelected = currentRoute.startsWith("create_habit")
                             val interactionSource = remember { MutableInteractionSource() }
                             val isPressed by interactionSource.collectIsPressedAsState()
                             val scale by animateFloatAsState(
@@ -178,6 +195,8 @@ fun GlassBottomBar(
                                 label = "plus_scale"
                             )
 
+                            val iconTint = if (plusSelected) selectedAccentColor else textColor
+
                             Box(
                                 modifier = Modifier
                                     .weight(1f)
@@ -187,8 +206,10 @@ fun GlassBottomBar(
                                         interactionSource = interactionSource,
                                         indication = null
                                     ) {
-                                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                        onNavigate("create_habit")
+                                        if (!plusPending) {
+                                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                            plusPending = true
+                                        }
                                     }
                                     .padding(vertical = 8.dp),
                                 contentAlignment = Alignment.Center
@@ -197,16 +218,16 @@ fun GlassBottomBar(
                                     horizontalAlignment = Alignment.CenterHorizontally
                                 ) {
                                     Icon(
-                                        imageVector = Icons.Rounded.Add,
+                                        imageVector = if (plusSelected) Icons.Rounded.AddCircle else Icons.Rounded.Add,
                                         contentDescription = "Add habit",
-                                        tint = textColor,
+                                        tint = iconTint,
                                         modifier = Modifier.size(24.dp)
                                     )
                                     Spacer(modifier = Modifier.height(2.dp))
                                     Text(
                                         text = "Add",
                                         style = MaterialTheme.typography.labelMedium,
-                                        color = textColor
+                                        color = iconTint
                                     )
                                 }
                             }
@@ -224,6 +245,8 @@ fun GlassBottomBar(
                                 label = "tab_scale"
                             )
 
+                            val iconTint = if (selected) selectedAccentColor else textColor
+
                             Box(
                                 modifier = Modifier
                                     .weight(1f)
@@ -233,6 +256,7 @@ fun GlassBottomBar(
                                         interactionSource = interactionSource,
                                         indication = null
                                     ) {
+                                        plusPending = false
                                         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                                         onNavigate(item.route)
                                     }
@@ -245,14 +269,14 @@ fun GlassBottomBar(
                                     Icon(
                                         imageVector = item.icon,
                                         contentDescription = item.label,
-                                        tint = textColor,
+                                        tint = iconTint,
                                         modifier = Modifier.size(24.dp)
                                     )
                                     Spacer(modifier = Modifier.height(2.dp))
                                     Text(
                                         text = item.label,
                                         style = MaterialTheme.typography.labelMedium,
-                                        color = textColor
+                                        color = iconTint
                                     )
                                 }
                             }

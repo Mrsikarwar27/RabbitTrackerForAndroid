@@ -141,13 +141,19 @@ class MainActivity : ComponentActivity() {
                                     }
                                 }
 
-                                Box(
-                                    modifier = Modifier.align(Alignment.BottomCenter)
-                                ) {
-                                    GlassBottomBar(
-                                        currentRoute = currentRoute,
-                                        onNavigate = navigateToTab
-                                    )
+                                val showBottomBar = currentRoute == Screen.Today.route ||
+                                        currentRoute == Screen.Habits.route ||
+                                        currentRoute == Screen.Statistics.route
+
+                                if (showBottomBar) {
+                                    Box(
+                                        modifier = Modifier.align(Alignment.BottomCenter)
+                                    ) {
+                                        GlassBottomBar(
+                                            currentRoute = currentRoute,
+                                            onNavigate = navigateToTab
+                                        )
+                                    }
                                 }
                             }
                         }
