@@ -48,6 +48,7 @@ dependencies {
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.androidx.compose.animation)
 
     // Navigation
     implementation("androidx.navigation:navigation-compose:2.10.2")
@@ -71,6 +72,9 @@ dependencies {
     // Glance AppWidget
     implementation("androidx.glance:glance-appwidget:1.1.1")
     implementation("androidx.glance:glance-material3:1.1.1")
+
+    // UCrop for image cropping
+    implementation(libs.ucrop)
 
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))

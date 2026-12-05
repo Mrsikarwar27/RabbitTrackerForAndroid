@@ -10,7 +10,14 @@ import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -37,11 +44,18 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -50,8 +64,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.example.rabbittracker.R
 import com.example.rabbittracker.ui.theme.Spacing
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /** Permission state owned by the activity so it can be refreshed on resume. */
 data class OnboardingPermissions(
@@ -88,8 +107,25 @@ private fun exactAlarmsGranted(context: Context): Boolean =
     }
 
 @Composable
-fun NotificationsStep(onNext: () -> Unit) {
-    val granted = LocalOnboardingPermissions.current.notificationsGranted
+fun NotificationsStep(
+    onNext: () -> Unit
+) {
+    val context = LocalContext.current
+    val providedGranted = LocalOnboardingPermissions.current.notificationsGranted
+    var granted by remember(providedGranted) {
+        mutableStateOf(providedGranted || notificationsGranted(context))
+    }
+
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner, context) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                granted = notificationsGranted(context)
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
 
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
@@ -101,12 +137,18 @@ fun NotificationsStep(onNext: () -> Unit) {
     PermissionStepLayout(
         icon = Icons.Rounded.Notifications,
         headline = "Reminders, right on time",
-        description = "Rabbit sends a gentle reminder at the time you choose for each habit — with Done and Snooze right in the notification.",
+        description = "Rabbit sends a gentle reminder at the time you choose for each habit \u2014 with Done and Snooze right in the notification.",
         content = { MockNotificationCard() },
         footer = {
-            if (granted) {
-                OnboardingAllowedLine(text = "Notifications allowed")
-                Spacer(modifier = Modifier.height(Spacing.compact))
+            AnimatedVisibility(
+                visible = granted,
+                enter = fadeIn(tween(220)) + scaleIn(initialScale = 0.94f),
+                exit = fadeOut(tween(150))
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    OnboardingAllowedLine(text = "Notifications allowed")
+                    Spacer(modifier = Modifier.height(Spacing.compact))
+                }
             }
 
             OnboardingPrimaryButton(
@@ -122,6 +164,8 @@ fun NotificationsStep(onNext: () -> Unit) {
                 }
             )
 
+            Spacer(modifier = Modifier.height(Spacing.micro))
+
             TextButton(onClick = onNext) {
                 Text(
                     text = "Not now",
@@ -134,20 +178,44 @@ fun NotificationsStep(onNext: () -> Unit) {
 }
 
 @Composable
-fun ExactAlarmStep(onFinish: () -> Unit) {
+fun ExactAlarmStep(
+    onFinish: () -> Unit
+) {
     val context = LocalContext.current
-    val granted = LocalOnboardingPermissions.current.exactAlarmsGranted
+    val providedGranted = LocalOnboardingPermissions.current.exactAlarmsGranted
+    var granted by remember(providedGranted) {
+        mutableStateOf(providedGranted || exactAlarmsGranted(context))
+    }
+
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner, context) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                granted = exactAlarmsGranted(context)
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
 
     PermissionStepLayout(
         icon = Icons.Rounded.Alarm,
         headline = "Exact to the minute",
-        description = "One Android permission lets your reminders ring at the exact minute you set — never late because the phone was idle.",
+        description = "One Android permission lets your reminders ring at the exact minute you set \u2014 never late because the phone was idle.",
         content = { OfflinePill() },
         footer = {
-            if (granted) {
-                OnboardingAllowedLine(text = "Exact alarms allowed")
-                Spacer(modifier = Modifier.height(Spacing.compact))
-            } else {
+            AnimatedVisibility(
+                visible = granted,
+                enter = fadeIn(tween(220)) + scaleIn(initialScale = 0.94f),
+                exit = fadeOut(tween(150))
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    OnboardingAllowedLine(text = "Exact alarms allowed")
+                    Spacer(modifier = Modifier.height(Spacing.compact))
+                }
+            }
+
+            if (!granted) {
                 OnboardingPrimaryButton(
                     text = "Allow exact alarms",
                     onClick = { openExactAlarmSettings(context) }
@@ -171,6 +239,25 @@ private fun PermissionStepLayout(
     content: @Composable () -> Unit,
     footer: @Composable () -> Unit
 ) {
+    val iconProgress = remember { Animatable(0f) }
+    val cardProgress = remember { Animatable(0f) }
+
+    LaunchedEffect(Unit) {
+        launch {
+            iconProgress.animateTo(
+                targetValue = 1f,
+                animationSpec = spring(dampingRatio = 0.76f, stiffness = 280f)
+            )
+        }
+        launch {
+            delay(100)
+            cardProgress.animateTo(
+                targetValue = 1f,
+                animationSpec = tween(durationMillis = 340, easing = FastOutSlowInEasing)
+            )
+        }
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -188,17 +275,39 @@ private fun PermissionStepLayout(
                     .verticalScroll(rememberScrollState()),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Spacer(modifier = Modifier.height(Spacing.large))
+                Spacer(modifier = Modifier.height(Spacing.medium))
 
-                GlassIconCircle(icon = icon)
+                OnboardingHeroGlassCircle(
+                    size = 120.dp,
+                    modifier = Modifier.graphicsLayer {
+                        val p = iconProgress.value
+                        alpha = p
+                        scaleX = 0.86f + 0.14f * p
+                        scaleY = 0.86f + 0.14f * p
+                    }
+                ) {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = icon,
+                            contentDescription = null,
+                            tint = OnboardingOrange,
+                            modifier = Modifier.size(52.dp)
+                        )
+                    }
+                }
 
                 Spacer(modifier = Modifier.height(Spacing.large))
 
                 Text(
                     text = headline,
                     style = MaterialTheme.typography.headlineMedium.copy(
-                        fontSize = 28.sp,
-                        fontWeight = FontWeight.Bold
+                        fontSize = 30.sp,
+                        lineHeight = 36.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = (-0.3).sp
                     ),
                     color = MaterialTheme.colorScheme.onSurface,
                     textAlign = TextAlign.Center,
@@ -209,15 +318,27 @@ private fun PermissionStepLayout(
 
                 Text(
                     text = description,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 22.sp),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = Spacing.small)
                 )
 
                 Spacer(modifier = Modifier.height(Spacing.large))
 
-                content()
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .graphicsLayer {
+                            val p = cardProgress.value
+                            alpha = p
+                            translationY = (1f - p) * 18f
+                        }
+                ) {
+                    content()
+                }
 
                 Spacer(modifier = Modifier.height(Spacing.large))
             }
@@ -234,34 +355,11 @@ private fun PermissionStepLayout(
 }
 
 @Composable
-private fun GlassIconCircle(icon: ImageVector) {
-    val dark = isOnboardingDark()
-    Surface(
-        modifier = Modifier.size(120.dp),
-        shape = CircleShape,
-        color = Color.White.copy(alpha = if (dark) 0.10f else 0.55f),
-        border = BorderStroke(
-            1.dp,
-            Color.White.copy(alpha = if (dark) 0.28f else 0.85f)
-        ),
-        shadowElevation = 10.dp
-    ) {
-        Box(contentAlignment = Alignment.Center) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = OnboardingOrange,
-                modifier = Modifier.size(52.dp)
-            )
-        }
-    }
-}
-
-@Composable
 private fun MockNotificationCard() {
     OnboardingGlassCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp)
+        shape = RoundedCornerShape(22.dp),
+        shadowElevation = 8.dp
     ) {
         Column(modifier = Modifier.padding(Spacing.medium)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -274,8 +372,8 @@ private fun MockNotificationCard() {
                 )
                 Spacer(modifier = Modifier.width(Spacing.small))
                 Text(
-                    text = "Rabbit · now",
-                    style = MaterialTheme.typography.labelSmall,
+                    text = "Rabbit \u00b7 now",
+                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
@@ -321,7 +419,7 @@ private fun PreviewPill(
     ) {
         Text(
             text = text,
-            style = MaterialTheme.typography.labelMedium,
+            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
             color = content,
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
         )
@@ -333,7 +431,8 @@ private fun OfflinePill() {
     val green = onboardingGreen()
     OnboardingGlassSurface(
         modifier = Modifier.fillMaxWidth(),
-        shape = CircleShape
+        shape = CircleShape,
+        shadowElevation = 4.dp
     ) {
         Row(
             modifier = Modifier.padding(
