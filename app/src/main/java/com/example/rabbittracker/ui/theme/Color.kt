@@ -1,82 +1,221 @@
 package com.example.rabbittracker.ui.theme
 
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
-// Base Light Scheme Tokens
-val BackgroundLight = Color(0xFFFDF9F3)
-val SurfaceLight = Color(0xFFFDF9F3)
+// ---------------------------------------------------------------------------
+// "Pastel Light" design tokens
+//
+// Every screen reads its colours from here (directly or through MaterialTheme),
+// so the whole app can be reskinned from this one file in both light and dark.
+// ---------------------------------------------------------------------------
+
+val Accent = Color(0xFFE4572E)
+
+val BackgroundLight = Color(0xFFF5F1E8)
 val CardLight = Color(0xFFFFFFFF)
-val SurfaceContainerLight = Color(0xFFF2EDE8)
-val SurfaceContainerLowLight = Color(0xFFF8F3ED)
-val SurfaceContainerHighLight = Color(0xFFE8E2DD)
-val OnSurfaceLight = Color(0xFF1C1B18)
-val OnSurfaceVariantLight = Color(0xFF5B403A)
+val PrimaryTextLight = Color(0xFF1D1B16)
+val SecondaryTextLight = Color(0xFF8A8378)
+val SectionLabelLight = Color(0xFFA39A89)
+val RingTrackLight = Color(0xFFEFE8D8)
+val CheckboxBorderLight = Color(0xFFDDD5C2)
+val CardShadowLight = Color(0x1F5A462E) // warm rgba(90,70,30,~0.12)
+val SubtleFillLight = Color(0xFFF7F1E5)
+val SubtleBorderLight = Color(0xFFEFE8D8)
 
-val SecondaryLight = Color(0xFF006B5C)
-val OnSecondaryLight = Color(0xFFFFFFFF)
-val SecondaryContainerLight = Color(0xFF9CF3DF)
-val OnSecondaryContainerLight = Color(0xFF00201A)
+val BackgroundDark = Color(0xFF0B0F0E)
+val CardDark = Color(0xFF151A18)
+val CardBorderDark = Color(0xFF232A26)
+val PrimaryTextDark = Color(0xFFF2F4F2)
+val SecondaryTextDark = Color(0xFF9AA39C)
+val SectionLabelDark = Color(0xFF9AA39C)
+val RingTrackDark = Color(0xFF262C28)
+val CheckboxBorderDark = Color(0xFF3A423C)
+val SubtleFillDark = Color(0xFF1D2421)
+val SubtleBorderDark = Color(0xFF232A26)
 
-val TertiaryLight = Color(0xFF845400)
-val OnTertiaryLight = Color(0xFFFFFFFF)
-val TertiaryFixedLight = Color(0xFFFFDDB6)
+// Pastel habit-chip tints (same tints, lowered alpha over the dark card).
+val ChipAmberBg = Color(0xFFFDF0D5)
+val ChipAmberFg = Color(0xFFD9930D)
+val ChipPeachBg = Color(0xFFFDE3D8)
+val ChipPeachFg = Color(0xFFE4572E)
+val ChipBlueBg = Color(0xFFDDEEFB)
+val ChipBlueFg = Color(0xFF2F7FC4)
+val ChipGreenBg = Color(0xFFD9F2E2)
+val ChipGreenFg = Color(0xFF1F9D5C)
+val ChipPurpleBg = Color(0xFFEBDFFB)
+val ChipPurpleFg = Color(0xFF7C4DBE)
+
+data class HabitChipColors(
+    val background: Color,
+    val content: Color
+)
+
+/** Extra design tokens Material 3's ColorScheme has no slot for. */
+data class RabbitColors(
+    val isDark: Boolean,
+    val background: Color,
+    val cardSurface: Color,
+    val primaryText: Color,
+    val secondaryText: Color,
+    val sectionLabel: Color,
+    val accent: Color,
+    val onAccent: Color,
+    val ringTrack: Color,
+    val cardBorder: Color,
+    val cardShadow: Color,
+    val checkboxBorder: Color,
+    val subtleFill: Color,
+    val subtleBorder: Color,
+    val navDrop: Color,
+    val navDropShadow: Color,
+    val navSelectedContent: Color,
+    val navUnselectedContent: Color,
+    val glassTint: Color,
+    val noticeContainer: Color,
+    val noticeContent: Color
+)
+
+internal val LightRabbitColors = RabbitColors(
+    isDark = false,
+    background = BackgroundLight,
+    cardSurface = CardLight,
+    primaryText = PrimaryTextLight,
+    secondaryText = SecondaryTextLight,
+    sectionLabel = SectionLabelLight,
+    accent = Accent,
+    onAccent = Color.White,
+    ringTrack = RingTrackLight,
+    cardBorder = Color.Transparent,
+    cardShadow = CardShadowLight,
+    checkboxBorder = CheckboxBorderLight,
+    subtleFill = SubtleFillLight,
+    subtleBorder = SubtleBorderLight,
+    navDrop = Color.White.copy(alpha = 0.5f),
+    navDropShadow = Color(0x335A462E),
+    navSelectedContent = PrimaryTextLight,
+    navUnselectedContent = SecondaryTextLight,
+    glassTint = Color(0xFFFAFAFA).copy(alpha = 0.4f),
+    noticeContainer = ChipPeachBg,
+    noticeContent = Color(0xFF7A2E1A)
+)
+
+internal val DarkRabbitColors = RabbitColors(
+    isDark = true,
+    background = BackgroundDark,
+    cardSurface = CardDark,
+    primaryText = PrimaryTextDark,
+    secondaryText = SecondaryTextDark,
+    sectionLabel = SectionLabelDark,
+    accent = Accent,
+    onAccent = Color.White,
+    ringTrack = RingTrackDark,
+    cardBorder = CardBorderDark,
+    cardShadow = Color.Transparent,
+    checkboxBorder = CheckboxBorderDark,
+    subtleFill = SubtleFillDark,
+    subtleBorder = SubtleBorderDark,
+    navDrop = Color.White.copy(alpha = 0.14f),
+    navDropShadow = Color.Transparent,
+    navSelectedContent = PrimaryTextDark,
+    navUnselectedContent = SecondaryTextDark,
+    glassTint = Color(0xFF121212).copy(alpha = 0.4f),
+    noticeContainer = Color(0xFF35241D),
+    noticeContent = PrimaryTextDark
+)
+
+val LocalRabbitColors = staticCompositionLocalOf { LightRabbitColors }
+
+fun rabbitColors(isDark: Boolean): RabbitColors = if (isDark) DarkRabbitColors else LightRabbitColors
+
+/** Maps a habit's stored colour family to the pastel chip palette. */
+fun habitTintFor(name: String, dark: Boolean): HabitChipColors {
+    val (bg, fg) = when (name) {
+        "peach" -> ChipPeachBg to ChipPeachFg
+        "light_blue" -> ChipBlueBg to ChipBlueFg
+        "mint" -> ChipGreenBg to ChipGreenFg
+        "grey" -> ChipPurpleBg to ChipPurpleFg
+        "brown" -> ChipAmberBg to ChipAmberFg
+        "tan" -> ChipAmberBg to ChipAmberFg
+        else -> ChipPeachBg to ChipPeachFg
+    }
+    return HabitChipColors(
+        background = if (dark) bg.copy(alpha = 0.18f) else bg,
+        content = fg
+    )
+}
+
+// ---------------------------------------------------------------------------
+// Legacy scheme values, still used to build the Material 3 ColorScheme.
+// ---------------------------------------------------------------------------
+
+val SurfaceContainerLight = SubtleFillLight
+val SurfaceContainerLowLight = CardLight
+val SurfaceContainerHighLight = CardLight
+val OnSurfaceLight = PrimaryTextLight
+val OnSurfaceVariantLight = SecondaryTextLight
+
+val SecondaryLight = SecondaryTextLight
+val OnSecondaryLight = Color.White
+val SecondaryContainerLight = SubtleFillLight
+val OnSecondaryContainerLight = PrimaryTextLight
+
+val TertiaryLight = SectionLabelLight
+val OnTertiaryLight = Color.White
 
 val ErrorLight = Color(0xFFBA1A1A)
-val OnErrorLight = Color(0xFFFFFFFF)
+val OnErrorLight = Color.White
 val ErrorContainerLight = Color(0xFFFFDAD6)
+val OnErrorContainerLight = Color(0xFF410002)
 
-// Base Dark Scheme Tokens (Warm Charcoal)
-val BackgroundDark = Color(0xFF141210)
-val SurfaceDark = Color(0xFF141210)
-val CardDark = Color(0xFF1E1A18)
-val SurfaceContainerDark = Color(0xFF231F1D)
-val SurfaceContainerLowDark = Color(0xFF191513)
-val SurfaceContainerHighDark = Color(0xFF2B2522)
-val OnSurfaceDark = Color(0xFFE6E1DC)
-val OnSurfaceVariantDark = Color(0xFFD2C0BA)
+val SurfaceContainerDark = CardDark
+val SurfaceContainerLowDark = CardDark
+val SurfaceContainerHighDark = CardDark
+val OnSurfaceDark = PrimaryTextDark
+val OnSurfaceVariantDark = SecondaryTextDark
 
-val SecondaryDark = Color(0xFF5CD6BE)
-val OnSecondaryDark = Color(0xFF00382E)
-val SecondaryContainerDark = Color(0xFF005144)
-val OnSecondaryContainerDark = Color(0xFF9CF3DF)
+val SecondaryDark = SecondaryTextDark
+val OnSecondaryDark = BackgroundDark
+val SecondaryContainerDark = CardBorderDark
+val OnSecondaryContainerDark = PrimaryTextDark
 
-val TertiaryDark = Color(0xFFFFB84D)
-val OnTertiaryDark = Color(0xFF472A00)
-val TertiaryFixedDark = Color(0xFF5C3A00)
+val TertiaryDark = SectionLabelDark
+val OnTertiaryDark = BackgroundDark
 
 val ErrorDark = Color(0xFFFFB4AB)
 val OnErrorDark = Color(0xFF690005)
 val ErrorContainerDark = Color(0xFF93000A)
+val OnErrorContainerDark = Color(0xFFFFDAD6)
 
-// Accent Colors mapping
+// Accent selection remains supported; Carrot is the exact design accent.
 fun getLightPrimary(accent: String): Color = when (accent) {
-    "Teal" -> Color(0xFF004D40)
-    "Amber" -> Color(0xFF664100)
+    "Teal" -> Color(0xFF006B5C)
+    "Amber" -> Color(0xFF845400)
     "Purple" -> Color(0xFF5B21B6)
     "Rose" -> Color(0xFF9F1239)
-    else -> Color(0xFFB52603) // Carrot
+    else -> Accent
 }
 
 fun getLightPrimaryContainer(accent: String): Color = when (accent) {
-    "Teal" -> Color(0xFF006B5C)
-    "Amber" -> Color(0xFF845400)
-    "Purple" -> Color(0xFF7C3AED)
-    "Rose" -> Color(0xFFE11D48)
-    else -> Color(0xFFFF5A36) // Carrot
+    "Teal" -> Color(0xFFCDEDE6)
+    "Amber" -> Color(0xFFF6E7C8)
+    "Purple" -> Color(0xFFEBDFFB)
+    "Rose" -> Color(0xFFFADDE5)
+    else -> ChipPeachBg
 }
 
 fun getDarkPrimary(accent: String): Color = when (accent) {
-    "Teal" -> Color(0xFF80CBC4)
+    "Teal" -> Color(0xFF5CD6BE)
     "Amber" -> Color(0xFFFFB84D)
     "Purple" -> Color(0xFFC4B5FD)
     "Rose" -> Color(0xFFFDA4AF)
-    else -> Color(0xFFFFB5A0) // Carrot
+    else -> Accent
 }
 
 fun getDarkPrimaryContainer(accent: String): Color = when (accent) {
-    "Teal" -> Color(0xFF00897B)
-    "Amber" -> Color(0xFFFFA000)
-    "Purple" -> Color(0xFF9333EA)
-    "Rose" -> Color(0xFFF43F5E)
-    else -> Color(0xFF812A09) // Carrot
+    "Teal" -> Color(0xFF0F3B34)
+    "Amber" -> Color(0xFF3A2A10)
+    "Purple" -> Color(0xFF33204A)
+    "Rose" -> Color(0xFF44202A)
+    else -> Color(0xFF35241D)
 }

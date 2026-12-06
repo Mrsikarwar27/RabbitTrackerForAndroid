@@ -21,13 +21,10 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.KeyboardArrowLeft
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RadioButtonDefaults
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -42,6 +39,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.rabbittracker.ui.HabitViewModel
 import com.example.rabbittracker.ui.components.FloatingBarClearance
+import com.example.rabbittracker.ui.components.PastelCard
+import com.example.rabbittracker.ui.theme.LocalRabbitColors
 import com.example.rabbittracker.ui.theme.Spacing
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -120,31 +119,28 @@ fun EveningReviewScreen(
         Spacer(modifier = Modifier.height(16.dp))
 
         // Summary Card
-        Card(
+        PastelCard(
             modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-            shape = MaterialTheme.shapes.medium
+            contentPadding = 18.dp
         ) {
-            Column(modifier = Modifier.padding(16.dp)) {
-                Text(
-                    text = "Today's Summary",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = "$doneCount of $totalCount habits done today ($percent%)",
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    color = primaryColor
-                )
-                Spacer(modifier = Modifier.height(Spacing.groupGap))
-                Text(
-                    text = closingLine,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-            }
+            Text(
+                text = "Today's Summary",
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = "$doneCount of $totalCount habits done today ($percent%)",
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.SemiBold,
+                color = primaryColor
+            )
+            Spacer(modifier = Modifier.height(Spacing.groupGap))
+            Text(
+                text = closingLine,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface
+            )
         }
         Spacer(modifier = Modifier.height(16.dp))
 
@@ -157,15 +153,13 @@ fun EveningReviewScreen(
             )
             Spacer(modifier = Modifier.height(8.dp))
             completedHabits.forEach { habit ->
-                Card(
+                PastelCard(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(vertical = 4.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-                    shape = MaterialTheme.shapes.medium
+                    contentPadding = 14.dp
                 ) {
                     Row(
-                        modifier = Modifier.padding(14.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Box(
@@ -203,15 +197,13 @@ fun EveningReviewScreen(
             )
             Spacer(modifier = Modifier.height(8.dp))
             missedHabits.forEach { habit ->
-                Card(
+                PastelCard(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(vertical = 4.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-                    shape = MaterialTheme.shapes.medium
+                    contentPadding = 14.dp
                 ) {
                     Row(
-                        modifier = Modifier.padding(14.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
@@ -249,20 +241,21 @@ fun EveningReviewScreen(
         } else {
             habits.forEach { habit ->
                 val isSelected = selectedTomorrowHabitId == habit.id
-                Card(
+                PastelCard(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(vertical = 4.dp)
-                        .clickable {
-                            selectedTomorrowHabitId = if (isSelected) -1 else habit.id
-                        },
-                    colors = CardDefaults.cardColors(
-                        containerColor = if (isSelected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f) else MaterialTheme.colorScheme.surfaceContainer
-                    ),
-                    shape = MaterialTheme.shapes.medium
+                        .padding(vertical = 4.dp),
+                    contentPadding = 12.dp,
+                    containerColor = if (isSelected) {
+                        LocalRabbitColors.current.accent.copy(alpha = 0.12f)
+                    } else {
+                        null
+                    },
+                    onClick = {
+                        selectedTomorrowHabitId = if (isSelected) -1 else habit.id
+                    }
                 ) {
                     Row(
-                        modifier = Modifier.padding(12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         RadioButton(

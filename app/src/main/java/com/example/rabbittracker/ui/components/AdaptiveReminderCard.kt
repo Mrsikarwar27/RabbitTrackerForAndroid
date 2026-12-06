@@ -32,49 +32,43 @@ fun AdaptiveReminderCard(
 ) {
     val primaryColor = MaterialTheme.colorScheme.primary
 
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-        shape = MaterialTheme.shapes.medium
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    imageVector = Icons.Rounded.AutoAwesome,
-                    contentDescription = "Adaptive Suggestion",
-                    tint = primaryColor
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = "Adaptive Reminder",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-            }
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = "You usually do '${suggestion.habitName}' around ${suggestion.medianTimeFormatted}. Move the reminder to ${suggestion.suggestedReminderTime}?",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+    PastelCard(modifier = modifier.fillMaxWidth(), contentPadding = 18.dp) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+                imageVector = Icons.Rounded.AutoAwesome,
+                contentDescription = "Adaptive Suggestion",
+                tint = primaryColor
             )
-            Spacer(modifier = Modifier.height(14.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = "Adaptive Reminder",
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+        }
+        Spacer(modifier = Modifier.height(8.dp))
+        Text(
+            text = "You usually do '${suggestion.habitName}' around ${suggestion.medianTimeFormatted}. Move the reminder to ${suggestion.suggestedReminderTime}?",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(modifier = Modifier.height(14.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.End
+        ) {
+            OutlinedButton(
+                onClick = onDismiss,
+                shape = MaterialTheme.shapes.small
             ) {
-                OutlinedButton(
-                    onClick = onDismiss,
-                    shape = MaterialTheme.shapes.small
-                ) {
-                    Text("Not now")
-                }
-                Spacer(modifier = Modifier.width(8.dp))
-                Button(
-                    onClick = { onMoveReminder(suggestion.suggestedReminderTime) },
-                    shape = MaterialTheme.shapes.small
-                ) {
-                    Text("Move reminder")
-                }
+                Text("Not now")
+            }
+            Spacer(modifier = Modifier.width(8.dp))
+            Button(
+                onClick = { onMoveReminder(suggestion.suggestedReminderTime) },
+                shape = MaterialTheme.shapes.small
+            ) {
+                Text("Move reminder")
             }
         }
     }

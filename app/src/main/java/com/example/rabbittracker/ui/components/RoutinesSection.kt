@@ -69,21 +69,15 @@ fun RoutinesSection(
         Spacer(modifier = Modifier.height(8.dp))
 
         if (routines.isEmpty()) {
-            Card(
+            PastelCard(
                 modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-                shape = MaterialTheme.shapes.medium
+                contentPadding = 18.dp
             ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text(
-                        text = "Chain habits together and finish them in one flow.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+                Text(
+                    text = "Chain habits together and finish them in one flow.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         } else {
             routines.forEach { routine ->
@@ -92,21 +86,20 @@ fun RoutinesSection(
                     val doneCount = validHabits.count { logs[it.id]?.completed == true }
                     val totalCount = validHabits.size
 
-                    Card(
+                    PastelCard(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(vertical = 4.dp)
-                            .clickable { onEditRoutine(routine.id) },
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-                        shape = MaterialTheme.shapes.medium
+                            .padding(vertical = 4.dp),
+                        contentPadding = 0.dp,
+                        onClick = { onEditRoutine(routine.id) }
                     ) {
                         Row(
-                            modifier = Modifier.padding(16.dp),
+                            modifier = Modifier.padding(18.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Box(
                                 modifier = Modifier
-                                    .size(40.dp)
+                                    .size(46.dp)
                                     .clip(MaterialTheme.shapes.small)
                                     .background(MaterialTheme.colorScheme.primaryContainer),
                                 contentAlignment = Alignment.Center
@@ -115,7 +108,7 @@ fun RoutinesSection(
                                     imageVector = Icons.Rounded.PlaylistPlay,
                                     contentDescription = "Routine",
                                     tint = primaryColor,
-                                    modifier = Modifier.size(24.dp)
+                                    modifier = Modifier.size(25.dp)
                                 )
                             }
                             Spacer(modifier = Modifier.width(12.dp))

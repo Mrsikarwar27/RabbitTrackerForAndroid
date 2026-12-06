@@ -15,6 +15,11 @@ import androidx.activity.result.contract.ActivityResultContracts
 import com.example.rabbittracker.ui.components.ProfileCropScreen
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.shadow
+import androidx.compose.material.icons.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.AutoMode
+import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -38,12 +43,9 @@ import androidx.compose.material.icons.rounded.AccessTimeFilled
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material.icons.rounded.KeyboardArrowLeft
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.OpenInNew
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -59,6 +61,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -79,7 +82,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.rabbittracker.R
 import com.example.rabbittracker.ui.HabitViewModel
 import com.example.rabbittracker.ui.components.FloatingBarClearance
+import com.example.rabbittracker.ui.components.GlassBackButton
+import com.example.rabbittracker.ui.components.PastelCard
+import com.example.rabbittracker.ui.components.PastelSectionLabel
 import com.example.rabbittracker.ui.components.ProfileAvatar
+import com.example.rabbittracker.ui.theme.LocalRabbitColors
 import com.example.rabbittracker.ui.theme.Spacing
 import kotlinx.coroutines.launch
 
@@ -139,6 +146,7 @@ fun SettingsScreen(
     }
 
     val primaryColor = MaterialTheme.colorScheme.primary
+    val tokens = LocalRabbitColors.current
 
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
@@ -151,41 +159,36 @@ fun SettingsScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background)
                 .imePadding()
                 .verticalScroll(rememberScrollState())
                 .padding(innerPadding)
                 .padding(horizontal = Spacing.screenHorizontal)
                 .padding(top = Spacing.screenTop)
         ) {
-            // Header
             Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 8.dp, bottom = 8.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.clickable { onBack() }
-                ) {
-                    Icon(imageVector = Icons.Rounded.KeyboardArrowLeft, contentDescription = "Back", tint = MaterialTheme.colorScheme.onSurface)
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(
-                        "Settings",
-                        style = MaterialTheme.typography.titleLarge,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                }
+                GlassBackButton(onClick = onBack)
+                Spacer(modifier = Modifier.width(16.dp))
+                Text(
+                    text = "Settings",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
             }
-            Spacer(modifier = Modifier.height(Spacing.sectionGap))
+            Spacer(modifier = Modifier.height(20.dp))
 
             // Profile Section
-            Text("PROFILE", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            PastelSectionLabel(text = "Profile")
             Spacer(modifier = Modifier.height(8.dp))
 
-            Card(
+            PastelCard(
                 modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-                shape = MaterialTheme.shapes.medium
+                contentPadding = 0.dp
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Row(
@@ -276,38 +279,55 @@ fun SettingsScreen(
             Spacer(modifier = Modifier.height(Spacing.sectionGap))
 
             // Appearance Section
-            Text("APPEARANCE", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            PastelSectionLabel(text = "Appearance")
             Spacer(modifier = Modifier.height(8.dp))
 
-            Card(
+            PastelCard(
                 modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-                shape = MaterialTheme.shapes.medium
+                contentPadding = 0.dp
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text("Theme Mode", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
                     Spacer(modifier = Modifier.height(8.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        listOf("system" to "System", "light" to "Light", "dark" to "Dark").forEach { (key, label) ->
+                        val themeOptions = listOf(
+                            Triple("system", "System", Icons.Rounded.AutoMode),
+                            Triple("light", "Light", Icons.Rounded.LightMode),
+                            Triple("dark", "Dark", Icons.Rounded.DarkMode)
+                        )
+                        themeOptions.forEach { (key, label, icon) ->
                             val selected = themeMode == key
+                            val containerColor = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHigh
+                            val contentColor = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
+
                             Surface(
                                 modifier = Modifier
                                     .weight(1f)
+                                    .height(44.dp)
+                                    .clip(MaterialTheme.shapes.small)
                                     .clickable { viewModel.setThemeMode(key) },
-                                shape = MaterialTheme.shapes.small,
-                                color = if (selected) primaryColor else MaterialTheme.colorScheme.surfaceContainerHigh
+                                color = containerColor,
+                                shape = MaterialTheme.shapes.small
                             ) {
-                                Box(
-                                    modifier = Modifier.padding(vertical = 10.dp, horizontal = 4.dp),
-                                    contentAlignment = Alignment.Center
+                                Row(
+                                    modifier = Modifier.fillMaxSize().padding(horizontal = 6.dp),
+                                    horizontalArrangement = Arrangement.Center,
+                                    verticalAlignment = Alignment.CenterVertically
                                 ) {
+                                    Icon(
+                                        imageVector = icon,
+                                        contentDescription = label,
+                                        tint = contentColor,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(6.dp))
                                     Text(
                                         text = label,
                                         style = MaterialTheme.typography.labelMedium,
-                                        color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+                                        color = contentColor,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
@@ -357,13 +377,12 @@ fun SettingsScreen(
             Spacer(modifier = Modifier.height(Spacing.sectionGap))
 
             // Preferences Section
-            Text("PREFERENCES", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            PastelSectionLabel(text = "Preferences")
             Spacer(modifier = Modifier.height(8.dp))
 
-            Card(
+            PastelCard(
                 modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-                shape = MaterialTheme.shapes.medium
+                contentPadding = 0.dp
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Row(
@@ -414,16 +433,21 @@ fun SettingsScreen(
                             Spacer(modifier = Modifier.width(12.dp))
                             Text("Reminder Time", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
                         }
-                        Surface(
-                            shape = MaterialTheme.shapes.small,
-                            color = MaterialTheme.colorScheme.surfaceContainerHigh
+                        PastelCard(
+                            contentPadding = 0.dp
                         ) {
-                            Text(
-                                reminderTime,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurface,
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
-                            )
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 12.dp, vertical = 7.dp),
+                                contentAlignment = Alignment.CenterEnd
+                            ) {
+                                Text(
+                                    reminderTime,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = tokens.primaryText,
+                                )
+                            }
                         }
                     }
                 }
@@ -437,13 +461,12 @@ fun SettingsScreen(
             Spacer(modifier = Modifier.height(Spacing.sectionGap))
 
             // About Section
-            Text("ABOUT", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            PastelSectionLabel(text = "About")
             Spacer(modifier = Modifier.height(8.dp))
 
-            Card(
+            PastelCard(
                 modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-                shape = MaterialTheme.shapes.medium
+                contentPadding = 0.dp
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Row(
@@ -523,13 +546,12 @@ fun PermissionsSection() {
         true
     }
 
-    Text("PERMISSIONS", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    PastelSectionLabel(text = "Permissions")
     Spacer(modifier = Modifier.height(8.dp))
 
-    Card(
+    PastelCard(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-        shape = MaterialTheme.shapes.medium
+        contentPadding = 0.dp
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             // Row 1: Notifications
@@ -610,14 +632,13 @@ fun DeveloperSection() {
     val surfaceContainer = MaterialTheme.colorScheme.surfaceContainer
 
     Spacer(modifier = Modifier.height(Spacing.sectionGap))
-    Text("DEVELOPER", style = MaterialTheme.typography.labelSmall, color = onSurfaceVariant)
+    PastelSectionLabel(text = "Developer")
     Spacer(modifier = Modifier.height(8.dp))
 
     // Card 1: Developer Info & Links
-    Card(
+    PastelCard(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = surfaceContainer),
-        shape = MaterialTheme.shapes.medium
+        contentPadding = 0.dp
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -736,10 +757,9 @@ fun DeveloperSection() {
     Spacer(modifier = Modifier.height(Spacing.sectionGap))
 
     // Card 2: Disclaimer
-    Card(
+    PastelCard(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = surfaceContainer),
-        shape = MaterialTheme.shapes.medium
+        contentPadding = 0.dp
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text("Privacy & Disclaimer", style = MaterialTheme.typography.titleSmall, color = onSurface)

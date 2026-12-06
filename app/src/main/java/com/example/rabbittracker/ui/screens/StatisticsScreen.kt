@@ -56,9 +56,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.rabbittracker.data.Habit
 import com.example.rabbittracker.data.HabitLog
 import com.example.rabbittracker.ui.HabitViewModel
+import com.example.rabbittracker.ui.components.PastelCard
+import com.example.rabbittracker.ui.components.PastelChoiceChip
 import com.example.rabbittracker.ui.components.TopBar
 import com.example.rabbittracker.ui.components.floatingBarBottomGap
 import com.example.rabbittracker.ui.components.floatingBarContentClearance
+import com.example.rabbittracker.ui.theme.LocalRabbitColors
 import com.example.rabbittracker.ui.theme.Spacing
 import java.time.LocalDate
 import java.time.YearMonth
@@ -355,27 +358,24 @@ private fun StatCard(
     value: String,
     modifier: Modifier = Modifier
 ) {
-    Surface(
+    PastelCard(
         modifier = modifier,
-        shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer
+        contentPadding = Spacing.medium
     ) {
-        Column(modifier = Modifier.padding(Spacing.medium)) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            Spacer(modifier = Modifier.height(Spacing.small))
-            Text(
-                text = value,
-                style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 2
-            )
-        }
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+        Spacer(modifier = Modifier.height(Spacing.small))
+        Text(
+            text = value,
+            style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 2
+        )
     }
 }
 
@@ -412,30 +412,11 @@ private fun HabitChip(
     selected: Boolean,
     onClick: () -> Unit
 ) {
-    val shape = CircleShape
-    val background = if (selected) Accent else MaterialTheme.colorScheme.surfaceContainer
-    val foreground = if (selected) Color.White else MaterialTheme.colorScheme.onSurface
-    Row(
-        modifier = Modifier
-            .clip(shape)
-            .background(background)
-            .then(
-                if (selected) Modifier
-                else Modifier.border(1.dp, MaterialTheme.colorScheme.outline, shape)
-            )
-            .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelMedium.copy(
-                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium
-            ),
-            color = foreground,
-            maxLines = 1
-        )
-    }
+    PastelChoiceChip(
+        label = label,
+        selected = selected,
+        onClick = onClick
+    )
 }
 
 @Composable
@@ -488,71 +469,68 @@ private fun MonthCalendarCard(
     summaryFor: (LocalDate) -> DaySummary,
     onSelectDate: (LocalDate) -> Unit
 ) {
-    Surface(
+    PastelCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer
+        contentPadding = Spacing.medium
     ) {
-        Column(modifier = Modifier.padding(Spacing.medium)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = month.format(MonthTitleFormatter),
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Text(
+                text = percent,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        Spacer(modifier = Modifier.height(4.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            WeekdayLabels.forEach { label ->
                 Text(
-                    text = month.format(MonthTitleFormatter),
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Text(
-                    text = percent,
+                    text = label,
+                    modifier = Modifier.weight(1f),
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    maxLines = 1
                 )
             }
-            Spacer(modifier = Modifier.height(4.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                WeekdayLabels.forEach { label ->
-                    Text(
-                        text = label,
-                        modifier = Modifier.weight(1f),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                        maxLines = 1
-                    )
-                }
-            }
-            Spacer(modifier = Modifier.height(4.dp))
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                monthCells(month).chunked(7).forEach { week ->
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        week.forEach { date ->
-                            if (date == null) {
-                                Spacer(
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .height(48.dp)
-                                )
-                            } else {
-                                DayCell(
-                                    modifier = Modifier.weight(1f),
-                                    date = date,
-                                    startDate = startDate,
-                                    today = today,
-                                    selectedDate = selectedDate,
-                                    allHabits = allHabits,
-                                    summary = summaryFor(date),
-                                    isDark = isDark,
-                                    onSelect = { onSelectDate(date) }
-                                )
-                            }
+        }
+        Spacer(modifier = Modifier.height(4.dp))
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            monthCells(month).chunked(7).forEach { week ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    week.forEach { date ->
+                        if (date == null) {
+                            Spacer(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(48.dp)
+                            )
+                        } else {
+                            DayCell(
+                                modifier = Modifier.weight(1f),
+                                date = date,
+                                startDate = startDate,
+                                today = today,
+                                selectedDate = selectedDate,
+                                allHabits = allHabits,
+                                summary = summaryFor(date),
+                                isDark = isDark,
+                                onSelect = { onSelectDate(date) }
+                            )
                         }
                     }
                 }
@@ -671,56 +649,53 @@ private fun DayDetailCard(
     rows: List<DayDetailRow>,
     isDark: Boolean
 ) {
-    Surface(
+    PastelCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer
+        contentPadding = Spacing.medium
     ) {
-        Column(modifier = Modifier.padding(Spacing.medium)) {
+        Text(
+            text = date.format(DayTitleFormatter),
+            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+            color = MaterialTheme.colorScheme.onSurface
+        )
+        Spacer(modifier = Modifier.height(Spacing.small))
+        if (rows.isEmpty()) {
             Text(
-                text = date.format(DayTitleFormatter),
-                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                color = MaterialTheme.colorScheme.onSurface
+                text = "No habits scheduled",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            Spacer(modifier = Modifier.height(Spacing.small))
-            if (rows.isEmpty()) {
-                Text(
-                    text = "No habits scheduled",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            } else {
-                rows.forEachIndexed { index, row ->
-                    if (index > 0) {
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        } else {
+            rows.forEachIndexed { index, row ->
+                if (index > 0) {
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = Spacing.small),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = row.habitName,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.weight(1f),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Spacer(modifier = Modifier.width(12.dp))
+                    val statusColor = when (row.status) {
+                        DayStatus.DONE -> if (isDark) DoneGreenDark else DoneGreenLight
+                        DayStatus.MISSED -> if (isDark) MissedRedDark else MissedRedLight
+                        DayStatus.PENDING -> MaterialTheme.colorScheme.onSurfaceVariant
                     }
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = Spacing.small),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = row.habitName,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.weight(1f),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        Spacer(modifier = Modifier.width(12.dp))
-                        val statusColor = when (row.status) {
-                            DayStatus.DONE -> if (isDark) DoneGreenDark else DoneGreenLight
-                            DayStatus.MISSED -> if (isDark) MissedRedDark else MissedRedLight
-                            DayStatus.PENDING -> MaterialTheme.colorScheme.onSurfaceVariant
-                        }
-                        Text(
-                            text = row.status.label,
-                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Medium),
-                            color = statusColor,
-                            maxLines = 1
-                        )
-                    }
+                    Text(
+                        text = row.status.label,
+                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Medium),
+                        color = statusColor,
+                        maxLines = 1
+                    )
                 }
             }
         }

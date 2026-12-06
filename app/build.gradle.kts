@@ -76,6 +76,9 @@ dependencies {
     // UCrop for image cropping
     implementation(libs.ucrop)
 
+    // Liquid glass backdrop (published library)
+    implementation("io.github.kyant0:backdrop:1.0.2")
+
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)

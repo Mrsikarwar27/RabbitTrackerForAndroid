@@ -8,25 +8,27 @@ import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsControllerCompat
 
 val RabbitShapes = Shapes(
-    extraSmall = RoundedCornerShape(4.dp),
-    small = RoundedCornerShape(8.dp),
-    medium = RoundedCornerShape(16.dp), // habit tiles 16dp rounded squares
-    large = RoundedCornerShape(32.dp),   // cards 32dp corner radius
-    extraLarge = RoundedCornerShape(50.dp) // fully rounded pills
+    extraSmall = RoundedCornerShape(6.dp),
+    small = RoundedCornerShape(12.dp),   // habit chips / compact controls
+    medium = RoundedCornerShape(24.dp),  // cards
+    large = RoundedCornerShape(24.dp),   // cards
+    extraLarge = RoundedCornerShape(24.dp) // dialogs / sheets
 )
 
 fun lightColorSchemeForAccent(accent: String) = lightColorScheme(
     primary = getLightPrimary(accent),
-    onPrimary = androidx.compose.ui.graphics.Color.White,
+    onPrimary = Color.White,
     primaryContainer = getLightPrimaryContainer(accent),
-    onPrimaryContainer = androidx.compose.ui.graphics.Color.White,
+    onPrimaryContainer = if (accent == "Carrot") Color(0xFF7A2E1A) else getLightPrimary(accent),
     secondary = SecondaryLight,
     onSecondary = OnSecondaryLight,
     secondaryContainer = SecondaryContainerLight,
@@ -35,23 +37,28 @@ fun lightColorSchemeForAccent(accent: String) = lightColorScheme(
     onTertiary = OnTertiaryLight,
     background = BackgroundLight,
     onBackground = OnSurfaceLight,
-    surface = SurfaceLight,
+    surface = CardLight,
     onSurface = OnSurfaceLight,
-    surfaceVariant = SurfaceContainerHighLight,
+    surfaceVariant = SubtleFillLight,
     onSurfaceVariant = OnSurfaceVariantLight,
+    surfaceContainerLowest = CardLight,
     surfaceContainerLow = SurfaceContainerLowLight,
     surfaceContainer = SurfaceContainerLight,
     surfaceContainerHigh = SurfaceContainerHighLight,
+    surfaceContainerHighest = CardLight,
+    outline = CheckboxBorderLight,
+    outlineVariant = SubtleBorderLight,
     error = ErrorLight,
     onError = OnErrorLight,
-    errorContainer = ErrorContainerLight
+    errorContainer = ErrorContainerLight,
+    onErrorContainer = OnErrorContainerLight
 )
 
 fun darkColorSchemeForAccent(accent: String) = darkColorScheme(
     primary = getDarkPrimary(accent),
-    onPrimary = androidx.compose.ui.graphics.Color.Black,
+    onPrimary = Color.White,
     primaryContainer = getDarkPrimaryContainer(accent),
-    onPrimaryContainer = androidx.compose.ui.graphics.Color.White,
+    onPrimaryContainer = PrimaryTextDark,
     secondary = SecondaryDark,
     onSecondary = OnSecondaryDark,
     secondaryContainer = SecondaryContainerDark,
@@ -60,16 +67,21 @@ fun darkColorSchemeForAccent(accent: String) = darkColorScheme(
     onTertiary = OnTertiaryDark,
     background = BackgroundDark,
     onBackground = OnSurfaceDark,
-    surface = SurfaceDark,
+    surface = CardDark,
     onSurface = OnSurfaceDark,
-    surfaceVariant = SurfaceContainerHighDark,
+    surfaceVariant = SubtleFillDark,
     onSurfaceVariant = OnSurfaceVariantDark,
+    surfaceContainerLowest = CardDark,
     surfaceContainerLow = SurfaceContainerLowDark,
     surfaceContainer = SurfaceContainerDark,
     surfaceContainerHigh = SurfaceContainerHighDark,
+    surfaceContainerHighest = CardDark,
+    outline = CheckboxBorderDark,
+    outlineVariant = SubtleBorderDark,
     error = ErrorDark,
     onError = OnErrorDark,
-    errorContainer = ErrorContainerDark
+    errorContainer = ErrorContainerDark,
+    onErrorContainer = OnErrorContainerDark
 )
 
 @Composable
@@ -101,10 +113,24 @@ fun RabbitTrackerTheme(
         }
     }
 
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = Typography,
-        shapes = RabbitShapes,
-        content = content
-    )
+    val tokens = if (darkTheme) {
+        DarkRabbitColors.copy(
+            accent = colorScheme.primary,
+            onAccent = colorScheme.onPrimary
+        )
+    } else {
+        LightRabbitColors.copy(
+            accent = colorScheme.primary,
+            onAccent = colorScheme.onPrimary
+        )
+    }
+
+    CompositionLocalProvider(LocalRabbitColors provides tokens) {
+        MaterialTheme(
+            colorScheme = colorScheme,
+            typography = Typography,
+            shapes = RabbitShapes,
+            content = content
+        )
+    }
 }

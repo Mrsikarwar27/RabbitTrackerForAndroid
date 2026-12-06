@@ -1,29 +1,27 @@
 package com.example.rabbittracker.ui.components
 
-import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.example.rabbittracker.R
+import com.example.rabbittracker.ui.theme.LocalRabbitColors
 
-@OptIn(ExperimentalMaterial3Api::class)
+/**
+ * Shared screen header in the Pastel Light language: a large title on the left
+ * and the round profile avatar on the right.
+ */
 @Composable
 fun TopBar(
     title: String,
@@ -32,49 +30,31 @@ fun TopBar(
     onProfileClick: () -> Unit = {},
     actions: @Composable RowScope.() -> Unit = {}
 ) {
-    TopAppBar(
-        // Draw edge-to-edge behind the transparent status bar. Only the status-bar
-        // height is respected; the content row starts immediately below it with no
-        // extra top gap.
-        windowInsets = WindowInsets.statusBars,
-        title = {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Image(
-                    painter = painterResource(R.drawable.ic_rabbit_logo),
-                    contentDescription = "App Logo",
-                    modifier = Modifier.size(32.dp).clip(CircleShape)
-                )
-                Spacer(modifier = Modifier.width(10.dp))
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.onBackground
-                )
-            }
-        },
-        actions = {
-            actions()
-            TopAppBarActionBox {
-                ProfileAvatar(
-                    userName = userName,
-                    userPhotoPath = userPhotoPath,
-                    size = 36.dp,
-                    onClick = onProfileClick
-                )
-            }
-        },
-        colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = MaterialTheme.colorScheme.background,
-            titleContentColor = MaterialTheme.colorScheme.onBackground
+    val tokens = LocalRabbitColors.current
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .statusBarsPadding()
+            .padding(horizontal = 20.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = title,
+            modifier = Modifier.weight(1f),
+            style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
+            color = tokens.primaryText,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
         )
-    )
-}
-
-@Composable
-private fun TopAppBarActionBox(content: @Composable () -> Unit) {
-    // TopAppBar adds 4 dp of its own action padding; 12 dp here keeps the
-    // profile avatar's right edge on the same 16 dp gutter as screen content.
-    androidx.compose.foundation.layout.Box(modifier = Modifier.padding(end = 12.dp)) {
-        content()
+        actions()
+        Spacer(modifier = Modifier.width(8.dp))
+        Box {
+            ProfileAvatar(
+                userName = userName,
+                userPhotoPath = userPhotoPath,
+                size = 52.dp,
+                onClick = onProfileClick
+            )
+        }
     }
 }

@@ -177,7 +177,11 @@ object IntervalReminderScheduler {
         notificationManager.notify(notificationId(habitId), builder.build())
     }
 
-    /** Marks a still-pending occurrence as done. A missed occurrence is not silently changed. */
+    /**
+     * Records Done for the exact occurrence the notification belongs to. A Done tap must win
+     * even when the occurrence was already auto-marked missed, otherwise tapping Done on a
+     * notification that outlived the 10-minute grace window would silently be lost.
+     */
     suspend fun markDone(
         context: Context,
         habitId: Int,
@@ -187,17 +191,16 @@ object IntervalReminderScheduler {
         val dao = AppDatabase.getDatabase(context).intervalOccurrenceDao()
         val updated = dao.markDoneIfPending(habitId, scheduledAt, respondedAt)
         if (updated == 0) {
-            val existing = dao.get(habitId, scheduledAt)
-            if (existing == null) {
-                dao.insertIfAbsent(
-                    IntervalOccurrenceEntity(
-                        habitId = habitId,
-                        scheduledAt = scheduledAt,
-                        status = IntervalOccurrenceEntity.STATUS_DONE,
-                        respondedAt = respondedAt
-                    )
+            // No stored row yet (or it was inserted concurrently): writing Done for the same
+            // habitId/scheduledAt key ensures the tally sees it and later missed checks skip it.
+            dao.upsert(
+                IntervalOccurrenceEntity(
+                    habitId = habitId,
+                    scheduledAt = scheduledAt,
+                    status = IntervalOccurrenceEntity.STATUS_DONE,
+                    respondedAt = respondedAt
                 )
-            }
+            )
         }
     }
 

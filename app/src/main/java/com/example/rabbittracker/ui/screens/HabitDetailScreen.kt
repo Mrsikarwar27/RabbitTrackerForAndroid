@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
@@ -23,14 +24,11 @@ import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -48,10 +46,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.rabbittracker.ui.HabitViewModel
 import com.example.rabbittracker.ui.IntervalTally
 import com.example.rabbittracker.ui.components.FloatingBarClearance
+import com.example.rabbittracker.ui.components.PastelCard
 import com.example.rabbittracker.ui.components.TopBar
 import com.example.rabbittracker.ui.components.floatingBarContentClearance
 import com.example.rabbittracker.ui.components.habitAccent
 import com.example.rabbittracker.ui.components.habitIcon
+import com.example.rabbittracker.ui.components.habitIconTint
 import com.example.rabbittracker.ui.theme.Spacing
 import com.example.rabbittracker.utils.IntervalReminderEngine
 import java.text.SimpleDateFormat
@@ -234,16 +234,15 @@ fun HabitDetailScreen(
         Spacer(modifier = Modifier.height(Spacing.groupGap))
 
         // Header card
-        Card(
+        PastelCard(
             modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-            shape = MaterialTheme.shapes.medium
+            contentPadding = 0.dp
         ) {
             Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     modifier = Modifier
                         .size(56.dp)
-                        .clip(MaterialTheme.shapes.medium)
+                        .clip(RoundedCornerShape(12.dp))
                         .background(habitAccent(habit.colorAccent))
                         .padding(14.dp),
                     contentAlignment = Alignment.Center
@@ -251,7 +250,7 @@ fun HabitDetailScreen(
                     Icon(
                         imageVector = habitIcon(habit.iconName),
                         contentDescription = habit.name,
-                        tint = primaryColor,
+                        tint = habitIconTint(habit.colorAccent),
                         modifier = Modifier.size(28.dp)
                     )
                 }
@@ -265,15 +264,13 @@ fun HabitDetailScreen(
                         overflow = TextOverflow.Ellipsis
                     )
                     Spacer(modifier = Modifier.height(4.dp))
-                    Surface(
-                        shape = MaterialTheme.shapes.small,
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh
+                    PastelCard(
+                        contentPadding = 6.dp
                     ) {
                         Text(
                             habit.category,
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                         )
                     }
                     Spacer(modifier = Modifier.height(4.dp))
@@ -290,10 +287,9 @@ fun HabitDetailScreen(
         Spacer(modifier = Modifier.height(Spacing.sectionGap))
 
         if (habit.intervalReminderEnabled) {
-            Card(
+            PastelCard(
                 modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-                shape = MaterialTheme.shapes.medium
+                contentPadding = 0.dp
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Row(
@@ -347,10 +343,9 @@ fun HabitDetailScreen(
             )
             Spacer(modifier = Modifier.height(Spacing.sectionGap))
         } else if (confirmationText != null) {
-            Surface(
-                shape = MaterialTheme.shapes.medium,
-                color = MaterialTheme.colorScheme.primaryContainer,
-                modifier = Modifier.fillMaxWidth()
+            PastelCard(
+                modifier = Modifier.fillMaxWidth(),
+                containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f)
             ) {
                 Text(
                     text = confirmationText!!,
@@ -371,10 +366,9 @@ fun HabitDetailScreen(
         )
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             statList.take(2).forEach { (label, value, isStreak) ->
-                Card(
+                PastelCard(
                     modifier = Modifier.weight(1f),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-                    shape = MaterialTheme.shapes.medium
+                    contentPadding = 0.dp
                 ) {
                     Column(modifier = Modifier.padding(14.dp)) {
                         Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -390,10 +384,9 @@ fun HabitDetailScreen(
         Spacer(modifier = Modifier.height(Spacing.sectionGap))
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             statList.drop(2).forEach { (label, value, _) ->
-                Card(
+                PastelCard(
                     modifier = Modifier.weight(1f),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-                    shape = MaterialTheme.shapes.medium
+                    contentPadding = 0.dp
                 ) {
                     Column(modifier = Modifier.padding(14.dp)) {
                         Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -407,10 +400,9 @@ fun HabitDetailScreen(
         Spacer(modifier = Modifier.height(Spacing.sectionGap))
 
         // Heatmap card (last 7 days)
-        Card(
+        PastelCard(
             modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-            shape = MaterialTheme.shapes.medium
+            contentPadding = 0.dp
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -463,10 +455,9 @@ fun HabitDetailScreen(
         }
         Spacer(modifier = Modifier.height(8.dp))
         history.forEach { (_, dateLabel, value) ->
-            Card(
+            PastelCard(
                 modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-                shape = MaterialTheme.shapes.medium
+                contentPadding = 0.dp
             ) {
                 Row(modifier = Modifier.padding(14.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Text(dateLabel, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)

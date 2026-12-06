@@ -20,9 +20,11 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -31,6 +33,7 @@ import androidx.navigation.compose.rememberNavController
 import com.example.rabbittracker.ui.AppNavigation
 import com.example.rabbittracker.ui.HabitViewModel
 import com.example.rabbittracker.ui.components.GlassBottomBar
+import com.example.rabbittracker.ui.components.LocalAppBackdrop
 import com.example.rabbittracker.ui.components.ProfileStore
 import com.example.rabbittracker.ui.components.Screen
 import com.example.rabbittracker.ui.screens.onboarding.LocalOnboardingPermissions
@@ -39,6 +42,8 @@ import com.example.rabbittracker.ui.screens.onboarding.OnboardingGate
 import com.example.rabbittracker.ui.screens.onboarding.OnboardingPermissions
 import com.example.rabbittracker.ui.screens.onboarding.readOnboardingPermissions
 import com.example.rabbittracker.ui.theme.RabbitTrackerTheme
+import com.kyant.backdrop.backdrops.layerBackdrop
+import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 
 class MainActivity : ComponentActivity() {
     private var viewModelRef: HabitViewModel? = null
@@ -77,95 +82,116 @@ class MainActivity : ComponentActivity() {
                 themeMode = themeMode,
                 accentColor = accentColor
             ) {
-                CompositionLocalProvider(LocalOnboardingPermissions provides permissions) {
-                    when {
-                        !onboardingDone -> {
-                            OnboardingFlow(
-                                onFinished = {
-                                    val savedName = ProfileStore.getName(this@MainActivity)
-                                    val savedPhotoPath = ProfileStore.getPhotoPath(this@MainActivity)
-                                    if (savedName.isNotBlank() || savedPhotoPath != null) {
-                                        habitViewModel.setProfile(savedName, savedPhotoPath)
-                                    }
-                                    OnboardingGate.markDone(this@MainActivity)
-                                    habitViewModel.setOnboardingCompleted(true)
-                                    onboardingDone = true
-                                }
-                            )
+                val windowBackground = MaterialTheme.colorScheme.background
+                val paintBackdrop: ContentDrawScope.() -> Unit =
+                    remember(windowBackground) {
+                        {
+                            drawRect(windowBackground)
+                            drawContent()
                         }
+                    }
+                val appBackdrop = rememberLayerBackdrop(onDraw = paintBackdrop)
 
-                        onboardingCompleted == true -> {
-                            val navController = rememberNavController()
+                CompositionLocalProvider(
+                    LocalOnboardingPermissions provides permissions,
+                    LocalAppBackdrop provides appBackdrop
+                ) {
+                    Box(
+                        modifier = Modifier.fillMaxSize()
+                    ) {
+                        when {
+                            !onboardingDone -> {
+                                OnboardingFlow(
+                                    onFinished = {
+                                        val savedName = ProfileStore.getName(this@MainActivity)
+                                        val savedPhotoPath = ProfileStore.getPhotoPath(this@MainActivity)
+                                        if (savedName.isNotBlank() || savedPhotoPath != null) {
+                                            habitViewModel.setProfile(savedName, savedPhotoPath)
+                                        }
+                                        OnboardingGate.markDone(this@MainActivity)
+                                        habitViewModel.setOnboardingCompleted(true)
+                                        onboardingDone = true
+                                    }
+                                )
+                            }
 
-                            val navBackStackEntry by navController.currentBackStackEntryAsState()
-                            val currentRoute = navBackStackEntry?.destination?.route ?: Screen.Today.route
+                            onboardingCompleted == true -> {
+                                val navController = rememberNavController()
 
-                            val navigateToTab: (String) -> Unit = { route ->
-                                if (route != currentRoute) {
-                                    val popped = navController.popBackStack(route, inclusive = false)
-                                    if (!popped) {
-                                        navController.navigate(route) {
-                                            popUpTo(navController.graph.findStartDestination().id) {
-                                                saveState = true
+                                val navBackStackEntry by navController.currentBackStackEntryAsState()
+                                val currentRoute = navBackStackEntry?.destination?.route ?: Screen.Today.route
+
+                                val navigateToTab: (String) -> Unit = { route ->
+                                    if (route != currentRoute) {
+                                        val popped = navController.popBackStack(route, inclusive = false)
+                                        if (!popped) {
+                                            navController.navigate(route) {
+                                                popUpTo(navController.graph.findStartDestination().id) {
+                                                    saveState = true
+                                                }
+                                                launchSingleTop = true
+                                                restoreState = true
                                             }
-                                            launchSingleTop = true
-                                            restoreState = true
+                                        }
+                                    }
+                                }
+
+                                Box(modifier = Modifier.fillMaxSize()) {
+                                    Scaffold(
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .layerBackdrop(appBackdrop),
+                                        containerColor = MaterialTheme.colorScheme.background,
+                                        // The top bar is the first element on every screen and draws
+                                        // edge-to-edge behind the transparent status bar, so the root
+                                        // Scaffold must not add top inset padding. The bottom inset
+                                        // belongs to the floating bar and to each screen's content
+                                        // clearance, so it is intentionally not consumed here.
+                                        contentWindowInsets = WindowInsets.safeDrawing.only(
+                                            WindowInsetsSides.Horizontal
+                                        )
+                                    ) { innerPadding ->
+                                        Box(
+                                            modifier = Modifier
+                                                .fillMaxSize()
+                                                .padding(innerPadding)
+                                                .consumeWindowInsets(innerPadding)
+                                        ) {
+                                            AppNavigation(
+                                                navController = navController,
+                                                viewModel = habitViewModel
+                                            )
+                                        }
+                                    }
+
+                                    val showBottomBar = currentRoute == Screen.Today.route ||
+                                            currentRoute == Screen.Habits.route ||
+                                            currentRoute == Screen.Statistics.route ||
+                                            currentRoute == Screen.Settings.route ||
+                                            currentRoute.startsWith("create_habit")
+
+                                    if (showBottomBar) {
+                                        Box(
+                                            modifier = Modifier.align(Alignment.BottomCenter)
+                                        ) {
+                                            GlassBottomBar(
+                                                currentRoute = currentRoute,
+                                                onNavigate = navigateToTab
+                                            )
                                         }
                                     }
                                 }
                             }
 
-                            Box(modifier = Modifier.fillMaxSize()) {
-                                Scaffold(
-                                    modifier = Modifier.fillMaxSize(),
-                                    containerColor = MaterialTheme.colorScheme.background,
-                                    // The top bar is the first element on every screen and draws
-                                    // edge-to-edge behind the transparent status bar, so the root
-                                    // Scaffold must not add top inset padding. The bottom inset
-                                    // belongs to the floating bar and to each screen's content
-                                    // clearance, so it is intentionally not consumed here.
-                                    contentWindowInsets = WindowInsets.safeDrawing.only(
-                                        WindowInsetsSides.Horizontal
-                                    )
-                                ) { innerPadding ->
-                                    Box(
-                                        modifier = Modifier
-                                            .fillMaxSize()
-                                            .padding(innerPadding)
-                                            .consumeWindowInsets(innerPadding)
-                                    ) {
-                                        AppNavigation(
-                                            navController = navController,
-                                            viewModel = habitViewModel
-                                        )
-                                    }
-                                }
-
-                                val showBottomBar = currentRoute == Screen.Today.route ||
-                                        currentRoute == Screen.Habits.route ||
-                                        currentRoute == Screen.Statistics.route
-
-                                if (showBottomBar) {
-                                    Box(
-                                        modifier = Modifier.align(Alignment.BottomCenter)
-                                    ) {
-                                        GlassBottomBar(
-                                            currentRoute = currentRoute,
-                                            onNavigate = navigateToTab
-                                        )
-                                    }
-                                }
+                            else -> {
+                                // Brief neutral frame while the legacy onboarding flag
+                                // is written, so the normal app opens directly.
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .background(MaterialTheme.colorScheme.background)
+                                )
                             }
-                        }
-
-                        else -> {
-                            // Brief neutral frame while the legacy onboarding flag
-                            // is written, so the normal app opens directly.
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .background(MaterialTheme.colorScheme.background)
-                            )
                         }
                     }
                 }

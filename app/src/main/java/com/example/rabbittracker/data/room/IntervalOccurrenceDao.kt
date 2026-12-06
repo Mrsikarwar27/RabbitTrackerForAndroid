@@ -30,9 +30,13 @@ interface IntervalOccurrenceDao {
     )
     fun observeForRange(habitId: Int, from: Long, to: Long): Flow<List<IntervalOccurrenceEntity>>
 
+    /**
+     * Records Done for this exact occurrence. An explicit Done tap always wins, even if the
+     * occurrence was already auto-marked missed while the notification was still showing.
+     */
     @Query(
         "UPDATE interval_occurrences SET status = 'done', respondedAt = :respondedAt " +
-            "WHERE habitId = :habitId AND scheduledAt = :scheduledAt AND status = 'pending'"
+            "WHERE habitId = :habitId AND scheduledAt = :scheduledAt"
     )
     suspend fun markDoneIfPending(habitId: Int, scheduledAt: Long, respondedAt: Long): Int
 

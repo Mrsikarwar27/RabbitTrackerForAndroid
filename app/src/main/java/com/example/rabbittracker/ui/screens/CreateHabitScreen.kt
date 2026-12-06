@@ -4,9 +4,13 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,6 +28,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AccessTimeFilled
@@ -31,13 +36,10 @@ import androidx.compose.material.icons.rounded.AddAPhoto
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Favorite
-import androidx.compose.material.icons.rounded.KeyboardArrowLeft
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Repeat
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -68,15 +70,21 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.rabbittracker.ui.HabitViewModel
 import com.example.rabbittracker.ui.components.FloatingBarClearance
+import com.example.rabbittracker.ui.components.GlassBackButton
+import com.example.rabbittracker.ui.components.PastelCard
+import com.example.rabbittracker.ui.components.PastelChoiceChip
+import com.example.rabbittracker.ui.components.PastelSectionLabel
 import com.example.rabbittracker.ui.components.habitAccentNames
 import com.example.rabbittracker.ui.components.habitIcon
 import com.example.rabbittracker.ui.components.habitIcons
+import com.example.rabbittracker.ui.theme.LocalRabbitColors
 import com.example.rabbittracker.ui.theme.Spacing
 import com.example.rabbittracker.utils.IntervalReminderEngine
 import com.example.rabbittracker.utils.NotificationHelper
@@ -161,6 +169,7 @@ fun CreateHabitScreen(
 
     val canSave = name.isNotBlank()
     val primaryColor = MaterialTheme.colorScheme.primary
+    val tokens = LocalRabbitColors.current
 
     fun save() {
         if (!canSave) return
@@ -191,7 +200,7 @@ fun CreateHabitScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
+            .background(tokens.background)
             .imePadding()
             .statusBarsPadding()
             .verticalScroll(rememberScrollState())
@@ -199,61 +208,59 @@ fun CreateHabitScreen(
             .padding(top = Spacing.screenTop),
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 8.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.clickable { onBack() }
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.KeyboardArrowLeft,
-                    contentDescription = "Back",
-                    tint = MaterialTheme.colorScheme.onBackground
-                )
-                Spacer(modifier = Modifier.width(4.dp))
-                Text(
-                    if (existing != null) "Edit Habit" else "New Habit",
-                    style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.onBackground
-                )
-            }
+            GlassBackButton(onClick = onBack)
+            Spacer(modifier = Modifier.width(16.dp))
+            Text(
+                text = if (existing != null) "Edit Habit" else "New Habit",
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onSurface
+            )
         }
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(20.dp))
 
         // Name
         OutlinedTextField(
             value = name,
             onValueChange = { name = it },
             modifier = Modifier.fillMaxWidth(),
-            label = { Text("Habit Name", color = MaterialTheme.colorScheme.onSurfaceVariant) },
+            label = { Text("Habit Name", color = tokens.secondaryText) },
             singleLine = true,
             colors = OutlinedTextFieldDefaults.colors(
-                focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+                focusedContainerColor = tokens.cardSurface,
+                unfocusedContainerColor = tokens.cardSurface,
+                focusedBorderColor = tokens.accent,
+                unfocusedBorderColor = if (tokens.isDark) tokens.cardBorder else tokens.subtleBorder,
+                focusedTextColor = tokens.primaryText,
+                unfocusedTextColor = tokens.primaryText,
+                cursorColor = tokens.accent
             ),
             shape = MaterialTheme.shapes.medium
         )
         Spacer(modifier = Modifier.height(Spacing.sectionGap))
 
-        Text("Category", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Spacer(modifier = Modifier.height(4.dp))
+        PastelSectionLabel(text = "Category")
+        Spacer(modifier = Modifier.height(8.dp))
         val categories = listOf("Health", "Fitness", "Mindset", "Work", "Personal")
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             categories.forEach { cat ->
-                FilterChip(
+                PastelChoiceChip(
+                    label = cat,
                     selected = selectedCategory == cat,
-                    onClick = { selectedCategory = cat },
-                    label = { Text(cat) }
+                    onClick = { selectedCategory = cat }
                 )
             }
         }
         Spacer(modifier = Modifier.height(Spacing.sectionGap))
 
-        Text("Select Icon", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        PastelSectionLabel(text = "Select Icon")
         Spacer(modifier = Modifier.height(8.dp))
 
         val iconNames = habitIcons
@@ -267,18 +274,25 @@ fun CreateHabitScreen(
                             val isSelected = index == selectedIconIndex
                             Box(
                                 modifier = Modifier
-                                    .padding(2.dp)
-                                    .size(42.dp)
-                                    .clip(MaterialTheme.shapes.small)
-                                    .background(if (isSelected) primaryColor else MaterialTheme.colorScheme.surfaceContainerHigh)
+                                    .padding(3.dp)
+                                    .size(44.dp)
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(if (isSelected) tokens.accent else tokens.cardSurface)
+                                    .then(
+                                        if (isSelected) {
+                                            Modifier
+                                        } else {
+                                            Modifier.border(1.dp, tokens.subtleBorder, RoundedCornerShape(12.dp))
+                                        }
+                                    )
                                     .clickable { selectedIconIndex = index },
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
                                     imageVector = icons[index],
                                     contentDescription = iconNames[index],
-                                    tint = if (isSelected) MaterialTheme.colorScheme.onPrimary else primaryColor,
-                                    modifier = Modifier.size(20.dp)
+                                    tint = if (isSelected) tokens.onAccent else tokens.accent,
+                                    modifier = Modifier.size(21.dp)
                                 )
                             }
                         }
@@ -288,49 +302,49 @@ fun CreateHabitScreen(
         }
         Spacer(modifier = Modifier.height(Spacing.sectionGap))
 
-        Text("Frequency", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Spacer(modifier = Modifier.height(4.dp))
+        PastelSectionLabel(text = "Frequency")
+        Spacer(modifier = Modifier.height(8.dp))
         val frequencyOptions = listOf("Daily", "Weekly")
-        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-            frequencyOptions.forEachIndexed { index, freq ->
-                SegmentedButton(
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            frequencyOptions.forEach { freq ->
+                PastelChoiceChip(
+                    label = freq,
                     selected = selectedFrequency == freq,
                     onClick = { selectedFrequency = freq },
-                    shape = SegmentedButtonDefaults.itemShape(index = index, count = frequencyOptions.size)
-                ) {
-                    Text(freq, style = MaterialTheme.typography.labelMedium)
-                }
+                    modifier = Modifier.weight(1f)
+                )
             }
         }
         Spacer(modifier = Modifier.height(Spacing.sectionGap))
 
         // Notifications card
-        Card(
+        PastelCard(
             modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-            shape = MaterialTheme.shapes.medium
+            contentPadding = 0.dp
         ) {
-            Column(modifier = Modifier.padding(14.dp)) {
+            Column(modifier = Modifier.padding(16.dp)) {
                 Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         modifier = Modifier
-                            .size(36.dp)
-                            .clip(MaterialTheme.shapes.small)
-                            .background(MaterialTheme.colorScheme.primaryContainer)
-                            .padding(8.dp),
+                            .size(40.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(tokens.noticeContainer),
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(imageVector = Icons.Rounded.Notifications, contentDescription = "Bell", tint = primaryColor, modifier = Modifier.size(20.dp))
+                        Icon(imageVector = Icons.Rounded.Notifications, contentDescription = "Bell", tint = tokens.accent, modifier = Modifier.size(21.dp))
                     }
-                    Spacer(modifier = Modifier.width(10.dp))
+                    Spacer(modifier = Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("Daily Reminder", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
-                        Text("Push notification prompt", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("Daily Reminder", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold), color = tokens.primaryText)
+                        Text("Push notification prompt", style = MaterialTheme.typography.bodyMedium, color = tokens.secondaryText)
                     }
                     Switch(
                         checked = reminderEnabled,
                         onCheckedChange = { reminderEnabled = it },
-                        colors = SwitchDefaults.colors(checkedThumbColor = MaterialTheme.colorScheme.onPrimary, checkedTrackColor = primaryColor)
+                        colors = SwitchDefaults.colors(checkedThumbColor = tokens.onAccent, checkedTrackColor = tokens.accent)
                     )
                 }
                 Spacer(modifier = Modifier.height(8.dp))
@@ -340,16 +354,16 @@ fun CreateHabitScreen(
                         .clickable { showTimePicker = true },
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("Reminder Time", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Reminder Time", style = MaterialTheme.typography.bodyMedium, color = tokens.secondaryText)
                     Spacer(modifier = Modifier.weight(1f))
-                    Surface(
-                        shape = MaterialTheme.shapes.small,
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh
+                    PastelCard(
+                        shape = RoundedCornerShape(50),
+                        contentPadding = 7.dp
                     ) {
-                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)) {
-                            Icon(imageVector = Icons.Rounded.AccessTimeFilled, contentDescription = "Clock", tint = primaryColor, modifier = Modifier.size(16.dp))
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text(reminderTime, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 12.dp)) {
+                            Icon(imageVector = Icons.Rounded.AccessTimeFilled, contentDescription = "Clock", tint = tokens.accent, modifier = Modifier.size(16.dp))
+                            Spacer(modifier = Modifier.width(5.dp))
+                            Text(reminderTime, style = MaterialTheme.typography.bodyMedium, color = tokens.primaryText)
                         }
                     }
                 }
@@ -358,32 +372,30 @@ fun CreateHabitScreen(
         Spacer(modifier = Modifier.height(Spacing.sectionGap))
 
         // Repeat reminders (interval) card
-        Card(
+        PastelCard(
             modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-            shape = MaterialTheme.shapes.medium
+            contentPadding = 0.dp
         ) {
-            Column(modifier = Modifier.padding(14.dp)) {
+            Column(modifier = Modifier.padding(16.dp)) {
                 Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         modifier = Modifier
-                            .size(36.dp)
-                            .clip(MaterialTheme.shapes.small)
-                            .background(MaterialTheme.colorScheme.primaryContainer)
-                            .padding(8.dp),
+                            .size(40.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(tokens.noticeContainer),
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(imageVector = Icons.Rounded.Repeat, contentDescription = "Repeat", tint = primaryColor, modifier = Modifier.size(20.dp))
+                        Icon(imageVector = Icons.Rounded.Repeat, contentDescription = "Repeat", tint = tokens.accent, modifier = Modifier.size(21.dp))
                     }
-                    Spacer(modifier = Modifier.width(10.dp))
+                    Spacer(modifier = Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("Repeat reminders", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
-                        Text("Remind me several times a day", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("Repeat reminders", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold), color = tokens.primaryText)
+                        Text("Remind me several times a day", style = MaterialTheme.typography.bodyMedium, color = tokens.secondaryText)
                     }
                     Switch(
                         checked = intervalEnabled,
                         onCheckedChange = { intervalEnabled = it },
-                        colors = SwitchDefaults.colors(checkedThumbColor = MaterialTheme.colorScheme.onPrimary, checkedTrackColor = primaryColor)
+                        colors = SwitchDefaults.colors(checkedThumbColor = tokens.onAccent, checkedTrackColor = tokens.accent)
                     )
                 }
 
@@ -402,8 +414,8 @@ fun CreateHabitScreen(
                     ) { showIntervalEndPicker = true }
 
                     Spacer(modifier = Modifier.height(Spacing.sectionGap))
-                    Text("Interval", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Spacer(modifier = Modifier.height(4.dp))
+                    PastelSectionLabel(text = "Interval")
+                    Spacer(modifier = Modifier.height(8.dp))
                     val presets = listOf(15, 30, 45, 60)
                     val isCustom = intervalMinutes !in presets
                     FlowRow(
@@ -411,19 +423,19 @@ fun CreateHabitScreen(
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         presets.forEach { preset ->
-                            FilterChip(
+                            PastelChoiceChip(
+                                label = "$preset min",
                                 selected = intervalMinutes == preset,
-                                onClick = { intervalMinutes = preset },
-                                label = { Text("$preset min") }
+                                onClick = { intervalMinutes = preset }
                             )
                         }
-                        FilterChip(
+                        PastelChoiceChip(
+                            label = if (isCustom) "Custom (${intervalMinutes} min)" else "Custom",
                             selected = isCustom,
                             onClick = {
                                 customIntervalText = intervalMinutes.toString()
                                 showCustomIntervalDialog = true
-                            },
-                            label = { Text(if (isCustom) "Custom (${intervalMinutes} min)" else "Custom") }
+                            }
                         )
                     }
 
@@ -448,27 +460,25 @@ fun CreateHabitScreen(
         Spacer(modifier = Modifier.height(Spacing.sectionGap))
 
         // Your Why (optional) section
-        Card(
+        PastelCard(
             modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-            shape = MaterialTheme.shapes.medium
+            contentPadding = 0.dp
         ) {
-            Column(modifier = Modifier.padding(14.dp)) {
+            Column(modifier = Modifier.padding(16.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         modifier = Modifier
-                            .size(36.dp)
-                            .clip(MaterialTheme.shapes.small)
-                            .background(MaterialTheme.colorScheme.primaryContainer)
-                            .padding(8.dp),
+                            .size(40.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(tokens.noticeContainer),
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(imageVector = Icons.Rounded.Favorite, contentDescription = "Why", tint = primaryColor, modifier = Modifier.size(20.dp))
+                        Icon(imageVector = Icons.Rounded.Favorite, contentDescription = "Why", tint = tokens.accent, modifier = Modifier.size(21.dp))
                     }
-                    Spacer(modifier = Modifier.width(10.dp))
+                    Spacer(modifier = Modifier.width(12.dp))
                     Column {
-                        Text("Your Why (optional)", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
-                        Text("Personal reason or photo to stay motivated", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("Your Why (optional)", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold), color = tokens.primaryText)
+                        Text("Personal reason or photo to stay motivated", style = MaterialTheme.typography.bodySmall, color = tokens.secondaryText)
                     }
                 }
                 Spacer(modifier = Modifier.height(10.dp))
@@ -476,18 +486,23 @@ fun CreateHabitScreen(
                     value = whyText,
                     onValueChange = { if (it.length <= 120) whyText = it },
                     modifier = Modifier.fillMaxWidth(),
-                    placeholder = { Text("e.g. I want to control my blood pressure (BP) ", color = MaterialTheme.colorScheme.onSurfaceVariant) },
+                    placeholder = { Text("e.g. I want to control my blood pressure (BP) ", color = tokens.secondaryText) },
                     maxLines = 3,
-                    shape = MaterialTheme.shapes.medium,
+                    shape = RoundedCornerShape(16.dp),
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+                        focusedContainerColor = tokens.subtleFill,
+                        unfocusedContainerColor = tokens.subtleFill,
+                        focusedBorderColor = tokens.accent,
+                        unfocusedBorderColor = if (tokens.isDark) tokens.cardBorder else tokens.subtleBorder,
+                        focusedTextColor = tokens.primaryText,
+                        unfocusedTextColor = tokens.primaryText,
+                        cursorColor = tokens.accent
                     ),
                     supportingText = {
                         Text(
                             "${whyText.length}/120",
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = tokens.secondaryText,
                             modifier = Modifier.fillMaxWidth(),
                             textAlign = androidx.compose.ui.text.style.TextAlign.End
                         )
@@ -759,22 +774,23 @@ private fun IntervalTimeRow(
     primaryColor: androidx.compose.ui.graphics.Color,
     onClick: () -> Unit
 ) {
+    val tokens = LocalRabbitColors.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onClick() },
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(label, style = MaterialTheme.typography.bodyMedium, color = tokens.secondaryText)
         Spacer(modifier = Modifier.weight(1f))
-        Surface(
-            shape = MaterialTheme.shapes.small,
-            color = MaterialTheme.colorScheme.surfaceContainerHigh
+        PastelCard(
+            shape = RoundedCornerShape(50),
+            contentPadding = 7.dp
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 12.dp)) {
                 Icon(imageVector = Icons.Rounded.AccessTimeFilled, contentDescription = "Clock", tint = primaryColor, modifier = Modifier.size(16.dp))
-                Spacer(modifier = Modifier.width(4.dp))
-                Text(value, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
+                Spacer(modifier = Modifier.width(5.dp))
+                Text(value, style = MaterialTheme.typography.bodyMedium, color = tokens.primaryText)
             }
         }
     }

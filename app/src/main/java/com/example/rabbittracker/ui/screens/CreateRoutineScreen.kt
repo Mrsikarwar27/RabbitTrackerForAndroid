@@ -24,8 +24,6 @@ import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.KeyboardArrowLeft
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.Icon
@@ -33,7 +31,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -50,6 +47,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.rabbittracker.data.Routine
 import com.example.rabbittracker.ui.HabitViewModel
 import com.example.rabbittracker.ui.components.FloatingBarClearance
+import com.example.rabbittracker.ui.components.PastelCard
 import com.example.rabbittracker.ui.components.habitIcon
 import com.example.rabbittracker.ui.theme.Spacing
 
@@ -149,15 +147,13 @@ fun CreateRoutineScreen(
             selectedHabitIds.forEachIndexed { index, id ->
                 val habit = habits.find { it.id == id }
                 if (habit != null) {
-                    Card(
+                    PastelCard(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(vertical = 4.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-                        shape = MaterialTheme.shapes.medium
+                        contentPadding = 12.dp
                     ) {
                         Row(
-                            modifier = Modifier.padding(12.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
@@ -214,22 +210,20 @@ fun CreateRoutineScreen(
         } else {
             habits.forEach { habit ->
                 val checked = habit.id in selectedHabitIds
-                Card(
+                PastelCard(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(vertical = 4.dp)
-                        .clickable {
-                            selectedHabitIds = if (checked) {
-                                selectedHabitIds - habit.id
-                            } else {
-                                selectedHabitIds + habit.id
-                            }
-                        },
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-                    shape = MaterialTheme.shapes.medium
+                        .padding(vertical = 4.dp),
+                    contentPadding = 12.dp,
+                    onClick = {
+                        selectedHabitIds = if (checked) {
+                            selectedHabitIds - habit.id
+                        } else {
+                            selectedHabitIds + habit.id
+                        }
+                    }
                 ) {
                     Row(
-                        modifier = Modifier.padding(12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Checkbox(
