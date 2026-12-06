@@ -167,7 +167,6 @@ class MainActivity : ComponentActivity() {
                                     val showBottomBar = currentRoute == Screen.Today.route ||
                                             currentRoute == Screen.Habits.route ||
                                             currentRoute == Screen.Statistics.route ||
-                                            currentRoute == Screen.Settings.route ||
                                             currentRoute.startsWith("create_habit")
 
                                     if (showBottomBar) {

@@ -14,7 +14,10 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import com.example.rabbittracker.ui.components.ProfileCropScreen
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.ui.draw.shadow
 import androidx.compose.material.icons.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.AutoMode
@@ -86,11 +89,13 @@ import com.example.rabbittracker.ui.components.GlassBackButton
 import com.example.rabbittracker.ui.components.PastelCard
 import com.example.rabbittracker.ui.components.PastelSectionLabel
 import com.example.rabbittracker.ui.components.ProfileAvatar
+import com.example.rabbittracker.ui.theme.AccentOptions
 import com.example.rabbittracker.ui.theme.LocalRabbitColors
 import com.example.rabbittracker.ui.theme.Spacing
+import com.example.rabbittracker.ui.theme.onAccentFor
 import kotlinx.coroutines.launch
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun SettingsScreen(
     viewModel: HabitViewModel,
@@ -339,33 +344,41 @@ fun SettingsScreen(
                     Spacer(modifier = Modifier.height(16.dp))
                     Text("Accent Color", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
                     Spacer(modifier = Modifier.height(8.dp))
-                    Row(
+                    FlowRow(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        val accents = listOf(
-                            "Carrot" to androidx.compose.ui.graphics.Color(0xFFFF5A36),
-                            "Teal" to androidx.compose.ui.graphics.Color(0xFF006B5C),
-                            "Amber" to androidx.compose.ui.graphics.Color(0xFF845400),
-                            "Purple" to androidx.compose.ui.graphics.Color(0xFF7C3AED),
-                            "Rose" to androidx.compose.ui.graphics.Color(0xFFE11D48)
-                        )
-                        accents.forEach { (name, color) ->
-                            val selected = accentColor == name
+                        AccentOptions.forEach { option ->
+                            val selected = accentColor == option.name ||
+                                (option.name == "Violet" && accentColor == "Purple") ||
+                                (option.name == "Rose Pink" && accentColor == "Rose")
                             Box(
                                 modifier = Modifier
-                                    .size(40.dp)
+                                    .size(44.dp)
+                                    .then(
+                                        if (selected) {
+                                            Modifier.border(
+                                                width = 2.dp,
+                                                color = MaterialTheme.colorScheme.onSurface,
+                                                shape = CircleShape
+                                            )
+                                        } else {
+                                            Modifier
+                                        }
+                                    )
+                                    .padding(3.dp)
                                     .clip(CircleShape)
-                                    .background(color)
-                                    .clickable { viewModel.setAccentColor(name) },
+                                    .background(option.color)
+                                    .clickable { viewModel.setAccentColor(option.name) },
                                 contentAlignment = Alignment.Center
                             ) {
                                 if (selected) {
                                     Icon(
                                         imageVector = Icons.Rounded.Check,
-                                        contentDescription = name,
-                                        tint = androidx.compose.ui.graphics.Color.White,
-                                        modifier = Modifier.size(20.dp)
+                                        contentDescription = option.name,
+                                        tint = onAccentFor(option.color),
+                                        modifier = Modifier.size(18.dp)
                                     )
                                 }
                             }

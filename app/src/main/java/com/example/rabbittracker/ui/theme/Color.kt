@@ -2,6 +2,7 @@ package com.example.rabbittracker.ui.theme
 
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 
 // ---------------------------------------------------------------------------
 // "Pastel Light" design tokens
@@ -187,35 +188,53 @@ val OnErrorDark = Color(0xFF690005)
 val ErrorContainerDark = Color(0xFF93000A)
 val OnErrorContainerDark = Color(0xFFFFDAD6)
 
-// Accent selection remains supported; Carrot is the exact design accent.
-fun getLightPrimary(accent: String): Color = when (accent) {
-    "Teal" -> Color(0xFF006B5C)
-    "Amber" -> Color(0xFF845400)
-    "Purple" -> Color(0xFF5B21B6)
-    "Rose" -> Color(0xFF9F1239)
+data class AccentOption(
+    val name: String,
+    val color: Color
+)
+
+val AccentOptions: List<AccentOption> = listOf(
+    AccentOption("Carrot", Accent),
+    AccentOption("Crimson Red", Color(0xFFE5484D)),
+    AccentOption("Rose Pink", Color(0xFFE93D82)),
+    AccentOption("Violet", Color(0xFF6E56CF)),
+    AccentOption("Indigo", Color(0xFF3E63DD)),
+    AccentOption("Ocean Blue", Color(0xFF0090FF)),
+    AccentOption("Teal", Color(0xFF12A594)),
+    AccentOption("Forest Green", Color(0xFF30A46C)),
+    AccentOption("Amber", Color(0xFFF5A524)),
+    AccentOption("Coral", Color(0xFFF76B15)),
+    AccentOption("Slate Grey", Color(0xFF687076))
+)
+
+// Canonical full-strength accent colours; identical in light and dark themes.
+fun accentColorFor(accent: String): Color = when (accent) {
+    "Crimson Red" -> Color(0xFFE5484D)
+    "Rose Pink", "Rose" -> Color(0xFFE93D82)
+    "Violet", "Purple" -> Color(0xFF6E56CF)
+    "Indigo" -> Color(0xFF3E63DD)
+    "Ocean Blue" -> Color(0xFF0090FF)
+    "Teal" -> Color(0xFF12A594)
+    "Forest Green" -> Color(0xFF30A46C)
+    "Amber" -> Color(0xFFF5A524)
+    "Coral" -> Color(0xFFF76B15)
+    "Slate Grey" -> Color(0xFF687076)
     else -> Accent
 }
+
+fun onAccentFor(accentColor: Color): Color =
+    if (accentColor.luminance() > 0.42f) PrimaryTextLight else Color.White
+
+fun getLightPrimary(accent: String): Color = accentColorFor(accent)
 
 fun getLightPrimaryContainer(accent: String): Color = when (accent) {
-    "Teal" -> Color(0xFFCDEDE6)
-    "Amber" -> Color(0xFFF6E7C8)
-    "Purple" -> Color(0xFFEBDFFB)
-    "Rose" -> Color(0xFFFADDE5)
-    else -> ChipPeachBg
+    "Carrot" -> ChipPeachBg
+    else -> accentColorFor(accent).copy(alpha = 0.16f)
 }
 
-fun getDarkPrimary(accent: String): Color = when (accent) {
-    "Teal" -> Color(0xFF5CD6BE)
-    "Amber" -> Color(0xFFFFB84D)
-    "Purple" -> Color(0xFFC4B5FD)
-    "Rose" -> Color(0xFFFDA4AF)
-    else -> Accent
-}
+fun getDarkPrimary(accent: String): Color = accentColorFor(accent)
 
 fun getDarkPrimaryContainer(accent: String): Color = when (accent) {
-    "Teal" -> Color(0xFF0F3B34)
-    "Amber" -> Color(0xFF3A2A10)
-    "Purple" -> Color(0xFF33204A)
-    "Rose" -> Color(0xFF44202A)
-    else -> Color(0xFF35241D)
+    "Carrot" -> Color(0xFF35241D)
+    else -> accentColorFor(accent).copy(alpha = 0.24f)
 }

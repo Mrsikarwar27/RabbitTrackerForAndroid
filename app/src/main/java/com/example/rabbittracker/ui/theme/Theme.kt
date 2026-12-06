@@ -24,11 +24,13 @@ val RabbitShapes = Shapes(
     extraLarge = RoundedCornerShape(24.dp) // dialogs / sheets
 )
 
-fun lightColorSchemeForAccent(accent: String) = lightColorScheme(
-    primary = getLightPrimary(accent),
-    onPrimary = Color.White,
-    primaryContainer = getLightPrimaryContainer(accent),
-    onPrimaryContainer = if (accent == "Carrot") Color(0xFF7A2E1A) else getLightPrimary(accent),
+fun lightColorSchemeForAccent(accent: String): androidx.compose.material3.ColorScheme {
+    val primary = getLightPrimary(accent)
+    return lightColorScheme(
+        primary = primary,
+        onPrimary = onAccentFor(primary),
+        primaryContainer = getLightPrimaryContainer(accent),
+        onPrimaryContainer = if (accent == "Carrot") Color(0xFF7A2E1A) else primary,
     secondary = SecondaryLight,
     onSecondary = OnSecondaryLight,
     secondaryContainer = SecondaryContainerLight,
@@ -50,14 +52,17 @@ fun lightColorSchemeForAccent(accent: String) = lightColorScheme(
     outlineVariant = SubtleBorderLight,
     error = ErrorLight,
     onError = OnErrorLight,
-    errorContainer = ErrorContainerLight,
-    onErrorContainer = OnErrorContainerLight
-)
+        errorContainer = ErrorContainerLight,
+        onErrorContainer = OnErrorContainerLight
+    )
+}
 
-fun darkColorSchemeForAccent(accent: String) = darkColorScheme(
-    primary = getDarkPrimary(accent),
-    onPrimary = Color.White,
-    primaryContainer = getDarkPrimaryContainer(accent),
+fun darkColorSchemeForAccent(accent: String): androidx.compose.material3.ColorScheme {
+    val primary = getDarkPrimary(accent)
+    return darkColorScheme(
+        primary = primary,
+        onPrimary = onAccentFor(primary),
+        primaryContainer = getDarkPrimaryContainer(accent),
     onPrimaryContainer = PrimaryTextDark,
     secondary = SecondaryDark,
     onSecondary = OnSecondaryDark,
@@ -80,9 +85,10 @@ fun darkColorSchemeForAccent(accent: String) = darkColorScheme(
     outlineVariant = SubtleBorderDark,
     error = ErrorDark,
     onError = OnErrorDark,
-    errorContainer = ErrorContainerDark,
-    onErrorContainer = OnErrorContainerDark
-)
+        errorContainer = ErrorContainerDark,
+        onErrorContainer = OnErrorContainerDark
+    )
+}
 
 @Composable
 fun RabbitTrackerTheme(
@@ -116,12 +122,14 @@ fun RabbitTrackerTheme(
     val tokens = if (darkTheme) {
         DarkRabbitColors.copy(
             accent = colorScheme.primary,
-            onAccent = colorScheme.onPrimary
+            onAccent = colorScheme.onPrimary,
+            navSelectedContent = colorScheme.primary
         )
     } else {
         LightRabbitColors.copy(
             accent = colorScheme.primary,
-            onAccent = colorScheme.onPrimary
+            onAccent = colorScheme.onPrimary,
+            navSelectedContent = colorScheme.primary
         )
     }
 

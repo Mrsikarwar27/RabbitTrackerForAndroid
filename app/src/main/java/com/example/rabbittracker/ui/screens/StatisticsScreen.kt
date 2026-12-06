@@ -71,8 +71,6 @@ import java.util.Locale
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
-private val Accent = Color(0xFFE4572E)
-
 private val AmberLightFill = Color(0xFFFEF3C7)
 private val AmberLightText = Color(0xFFB45309)
 private val AmberDarkFill = Color(0xFFF59E0B).copy(alpha = 0.25f)
@@ -421,12 +419,13 @@ private fun HabitChip(
 
 @Composable
 private fun LegendRow(isDark: Boolean) {
+    val accent = LocalRabbitColors.current.accent
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        LegendItem(color = Accent, label = "All done")
+        LegendItem(color = accent, label = "All done")
         LegendItem(
             color = if (isDark) AmberDarkFill else AmberLightFill,
             label = "Some missed"
@@ -575,16 +574,17 @@ private fun DayCell(
         else -> DayState.SOME_MISSED
     }
 
+    val tokens = LocalRabbitColors.current
     val fill = when {
         isFuture -> Color.Transparent
-        state == DayState.ALL_DONE -> Accent
+        state == DayState.ALL_DONE -> tokens.accent
         state == DayState.SOME_MISSED -> if (isDark) AmberDarkFill else AmberLightFill
         state == DayState.ALL_MISSED -> if (isDark) RedDarkFill else RedLightFill
         else -> MaterialTheme.colorScheme.surfaceVariant
     }
     val textColor = when {
         isFuture -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f)
-        state == DayState.ALL_DONE -> Color.White
+        state == DayState.ALL_DONE -> tokens.onAccent
         state == DayState.SOME_MISSED -> if (isDark) AmberDarkText else AmberLightText
         state == DayState.ALL_MISSED -> if (isDark) RedDarkText else RedLightText
         else -> MaterialTheme.colorScheme.onSurfaceVariant
@@ -596,7 +596,7 @@ private fun DayCell(
         .clip(shape)
         .background(fill)
     if (isSelected) {
-        cellModifier = cellModifier.border(2.dp, Accent, shape)
+        cellModifier = cellModifier.border(2.dp, tokens.accent, shape)
     }
     if (isSelected && isToday) {
         cellModifier = cellModifier.padding(2.dp)
@@ -707,13 +707,14 @@ private fun TodayButton(
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
+    val tokens = LocalRabbitColors.current
     Surface(
         modifier = modifier
             .clip(CircleShape)
             .clickable(onClick = onClick),
         shape = CircleShape,
-        color = Accent,
-        contentColor = Color.White,
+        color = tokens.accent,
+        contentColor = tokens.onAccent,
         shadowElevation = 6.dp
     ) {
         Row(
