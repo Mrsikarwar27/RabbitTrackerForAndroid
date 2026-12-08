@@ -82,6 +82,7 @@ import com.example.rabbittracker.ui.components.PastelCard
 import com.example.rabbittracker.ui.components.PastelChoiceChip
 import com.example.rabbittracker.ui.components.PastelSectionLabel
 import com.example.rabbittracker.ui.components.habitAccentNames
+import com.example.rabbittracker.ui.components.habitChipColors
 import com.example.rabbittracker.ui.components.habitIcon
 import com.example.rabbittracker.ui.components.habitIcons
 import com.example.rabbittracker.ui.theme.LocalRabbitColors
@@ -272,18 +273,17 @@ fun CreateHabitScreen(
                         val index = row * 6 + col
                         if (index < icons.size) {
                             val isSelected = index == selectedIconIndex
+                            val iconColors = habitChipColors(iconNames[index])
                             Box(
                                 modifier = Modifier
                                     .padding(3.dp)
                                     .size(44.dp)
                                     .clip(RoundedCornerShape(12.dp))
-                                    .background(if (isSelected) tokens.accent else tokens.cardSurface)
-                                    .then(
-                                        if (isSelected) {
-                                            Modifier
-                                        } else {
-                                            Modifier.border(1.dp, tokens.subtleBorder, RoundedCornerShape(12.dp))
-                                        }
+                                    .background(iconColors.background)
+                                    .border(
+                                        width = if (isSelected) 2.dp else 1.dp,
+                                        color = if (isSelected) tokens.accent else tokens.subtleBorder,
+                                        shape = RoundedCornerShape(12.dp)
                                     )
                                     .clickable { selectedIconIndex = index },
                                 contentAlignment = Alignment.Center
@@ -291,7 +291,7 @@ fun CreateHabitScreen(
                                 Icon(
                                     imageVector = icons[index],
                                     contentDescription = iconNames[index],
-                                    tint = if (isSelected) tokens.onAccent else tokens.accent,
+                                    tint = iconColors.content,
                                     modifier = Modifier.size(21.dp)
                                 )
                             }

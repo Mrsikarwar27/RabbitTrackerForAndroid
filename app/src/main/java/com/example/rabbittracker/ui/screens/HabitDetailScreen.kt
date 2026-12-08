@@ -243,14 +243,14 @@ fun HabitDetailScreen(
                     modifier = Modifier
                         .size(56.dp)
                         .clip(RoundedCornerShape(12.dp))
-                        .background(habitAccent(habit.colorAccent))
+                        .background(habitAccent(habit.iconName))
                         .padding(14.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = habitIcon(habit.iconName),
                         contentDescription = habit.name,
-                        tint = habitIconTint(habit.colorAccent),
+                        tint = habitIconTint(habit.iconName),
                         modifier = Modifier.size(28.dp)
                     )
                 }

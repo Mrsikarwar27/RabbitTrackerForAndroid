@@ -66,6 +66,9 @@ class HabitViewModel(app: Application) : AndroidViewModel(app) {
     val accentColor: StateFlow<String> = prefsRepo.accentColorFlow
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "Carrot")
 
+    val notificationSound: StateFlow<String> = prefsRepo.notificationSoundFlow
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "default")
+
     private val _habits = MutableStateFlow<List<Habit>>(emptyList())
     val habits: StateFlow<List<Habit>> = _habits.asStateFlow()
 
@@ -152,6 +155,12 @@ class HabitViewModel(app: Application) : AndroidViewModel(app) {
     fun setAccentColor(color: String) {
         viewModelScope.launch {
             prefsRepo.setAccentColor(color)
+        }
+    }
+
+    fun setNotificationSound(resourceName: String) {
+        viewModelScope.launch {
+            prefsRepo.setNotificationSound(resourceName)
         }
     }
 

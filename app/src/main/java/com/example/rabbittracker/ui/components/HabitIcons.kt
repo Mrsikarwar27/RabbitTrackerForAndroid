@@ -7,7 +7,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.example.rabbittracker.ui.theme.HabitChipColors
 import com.example.rabbittracker.ui.theme.LocalRabbitColors
-import com.example.rabbittracker.ui.theme.habitTintFor
+import com.example.rabbittracker.ui.theme.habitIconChipColors
 
 val habitIcons: List<String> = listOf(
     "water_drop", "directions_walk", "menu_book", "fitness_center", "self_improvement", "hotel",
@@ -47,15 +47,15 @@ fun habitIcon(name: String): ImageVector = when (name) {
 val habitAccentNames: List<String> = listOf("peach", "light_blue", "mint", "grey", "brown", "tan")
 
 @Composable
-fun habitChipColors(name: String): HabitChipColors {
-    return habitTintFor(name, LocalRabbitColors.current.isDark)
+fun habitChipColors(iconName: String): HabitChipColors {
+    return habitIconChipColors(iconName, LocalRabbitColors.current.isDark)
 }
 
 @Composable
-fun habitAccent(name: String): Color = habitChipColors(name).background
+fun habitAccent(iconName: String): Color = habitChipColors(iconName).background
 
 @Composable
-fun habitIconTint(name: String): Color = habitChipColors(name).content
+fun habitIconTint(iconName: String): Color = habitChipColors(iconName).content
 
 val habitAccentColors: List<Color> = listOf(
     Color(0xFFE86A45),

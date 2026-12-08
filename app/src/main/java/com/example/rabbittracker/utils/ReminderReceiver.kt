@@ -1,7 +1,6 @@
 package com.example.rabbittracker.utils
 
 import android.app.AlarmManager
-import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
@@ -113,17 +112,10 @@ class ReminderReceiver : BroadcastReceiver() {
             return
         }
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channel = NotificationChannel(
-                "habit_reminders_v2",
-                "Habit Reminders",
-                NotificationManager.IMPORTANCE_HIGH
-            ).apply {
-                description = "Daily habit tracker reminders"
-                enableVibration(true)
-            }
-            notificationManager.createNotificationChannel(channel)
-        }
+        val channelId = NotificationHelper.createChannel(
+            context,
+            NotificationHelper.selectedSoundResourceName(context)
+        )
 
         val tapIntent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
@@ -146,7 +138,7 @@ class ReminderReceiver : BroadcastReceiver() {
             }
         } catch (_: Exception) {}
 
-        val builder = NotificationCompat.Builder(context, "habit_reminders_v2")
+        val builder = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle("Habit Reminder")
             .setContentText(finalMessage)

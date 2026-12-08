@@ -5,6 +5,7 @@ import android.app.AlarmManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.media.MediaPlayer
 import android.net.Uri
 import android.os.Build
 import android.os.PowerManager
@@ -23,6 +24,7 @@ import androidx.compose.material.icons.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.AutoMode
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.LightMode
+import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -33,6 +35,7 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -57,6 +60,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -64,8 +68,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -93,6 +99,8 @@ import com.example.rabbittracker.ui.theme.AccentOptions
 import com.example.rabbittracker.ui.theme.LocalRabbitColors
 import com.example.rabbittracker.ui.theme.Spacing
 import com.example.rabbittracker.ui.theme.onAccentFor
+import com.example.rabbittracker.utils.NotificationSound
+import com.example.rabbittracker.utils.NotificationSounds
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -108,8 +116,44 @@ fun SettingsScreen(
     val reminderTime by viewModel.reminderTime.collectAsStateWithLifecycle()
     val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
     val accentColor by viewModel.accentColor.collectAsStateWithLifecycle()
+    val notificationSound by viewModel.notificationSound.collectAsStateWithLifecycle()
 
     var showTimePicker by remember { mutableStateOf(false) }
+    var showSoundPicker by remember { mutableStateOf(false) }
+    var previewPlayer by remember { mutableStateOf<MediaPlayer?>(null) }
+
+    fun stopPreview() {
+        try {
+            previewPlayer?.release()
+        } catch (_: Exception) {
+        }
+        previewPlayer = null
+    }
+
+    fun playPreview(sound: NotificationSound) {
+        stopPreview()
+        try {
+            val player = MediaPlayer.create(context, NotificationSounds.soundUri(context, sound))
+                ?: return
+            player.setOnCompletionListener {
+                it.release()
+                if (previewPlayer === it) previewPlayer = null
+            }
+            player.start()
+            previewPlayer = player
+        } catch (_: Exception) {
+        }
+    }
+
+    DisposableEffect(Unit) {
+        onDispose {
+            try {
+                previewPlayer?.release()
+            } catch (_: Exception) {
+            }
+        }
+    }
+
     var isEditingName by remember { mutableStateOf(false) }
     var nameInput by remember(userName) { mutableStateOf(userName) }
     val snackbarHostState = remember { SnackbarHostState() }
@@ -463,6 +507,50 @@ fun SettingsScreen(
                             }
                         }
                     }
+
+                    Spacer(modifier = Modifier.height(Spacing.groupGap))
+
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { showSoundPicker = true }
+                            .padding(vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Icon(imageVector = Icons.Rounded.MusicNote, contentDescription = "Notification Sound", tint = primaryColor)
+                            Spacer(modifier = Modifier.width(12.dp))
+                            Text(
+                                "Notification Sound",
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(8.dp))
+                        PastelCard(
+                            contentPadding = 0.dp
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .padding(horizontal = 12.dp, vertical = 7.dp),
+                                contentAlignment = Alignment.CenterEnd
+                            ) {
+                                Text(
+                                    NotificationSounds.byResourceName(notificationSound).displayName,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = tokens.primaryText,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        }
+                    }
                 }
             }
 
@@ -529,6 +617,60 @@ fun SettingsScreen(
             dismissButton = {
                 androidx.compose.material3.TextButton(onClick = { showTimePicker = false }) {
                     androidx.compose.material3.Text("Cancel")
+                }
+            }
+        )
+    }
+
+    if (showSoundPicker) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = {
+                stopPreview()
+                showSoundPicker = false
+            },
+            title = { Text("Notification Sound") },
+            text = {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = 360.dp)
+                        .verticalScroll(rememberScrollState())
+                ) {
+                    NotificationSounds.All.forEach { sound ->
+                        val selected = sound.resourceName == notificationSound
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(MaterialTheme.shapes.small)
+                                .clickable {
+                                    viewModel.setNotificationSound(sound.resourceName)
+                                    playPreview(sound)
+                                }
+                                .padding(vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            RadioButton(
+                                selected = selected,
+                                onClick = null
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = sound.displayName,
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    stopPreview()
+                    showSoundPicker = false
+                }) {
+                    Text("Close")
                 }
             }
         )

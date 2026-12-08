@@ -161,7 +161,6 @@ fun TodayScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(tokens.background)
-            .verticalScroll(rememberScrollState())
     ) {
         // Greeting + profile avatar
         Row(
@@ -201,6 +200,12 @@ fun TodayScreen(
         }
 
         Column(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+        ) {
+            Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 20.dp)
@@ -381,6 +386,7 @@ fun TodayScreen(
             Spacer(modifier = Modifier.height(Spacing.sectionGap))
         }
         FloatingBarClearance()
+        }
     }
 
     if (showFilterSheet) {
@@ -473,7 +479,7 @@ fun HabitRowCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             HabitIconChip(
-                colorAccent = habit.colorAccent,
+                iconName = habit.iconName,
                 icon = habitIcon(habit.iconName),
                 contentDescription = habit.name,
                 size = 52.dp,

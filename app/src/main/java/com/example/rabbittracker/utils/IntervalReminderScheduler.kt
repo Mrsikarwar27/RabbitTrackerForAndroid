@@ -129,7 +129,10 @@ object IntervalReminderScheduler {
         habitName: String,
         scheduledAt: Long
     ) {
-        NotificationHelper.createChannel(context)
+        val channelId = NotificationHelper.createChannel(
+            context,
+            NotificationHelper.selectedSoundResourceName(context)
+        )
 
         val contentIntent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
@@ -153,7 +156,7 @@ object IntervalReminderScheduler {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val builder = NotificationCompat.Builder(context, NotificationHelper.CHANNEL_ID)
+        val builder = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(habitName)
             .setContentText("Time for your next check-in. Tap Done when complete.")

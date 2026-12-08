@@ -20,6 +20,7 @@ class UserPreferencesRepository(private val context: Context) {
         val REMINDER_TIME = stringPreferencesKey("reminder_time")
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val ACCENT_COLOR = stringPreferencesKey("accent_color")
+        val NOTIFICATION_SOUND = stringPreferencesKey("notification_sound")
     }
 
     val onboardingCompletedFlow: Flow<Boolean> = context.dataStore.data
@@ -55,6 +56,11 @@ class UserPreferencesRepository(private val context: Context) {
     val accentColorFlow: Flow<String> = context.dataStore.data
         .map { preferences ->
             preferences[PreferencesKeys.ACCENT_COLOR] ?: "Carrot"
+        }
+
+    val notificationSoundFlow: Flow<String> = context.dataStore.data
+        .map { preferences ->
+            preferences[PreferencesKeys.NOTIFICATION_SOUND] ?: "default"
         }
 
     suspend fun setOnboardingCompleted(completed: Boolean) {
@@ -96,6 +102,12 @@ class UserPreferencesRepository(private val context: Context) {
     suspend fun setAccentColor(color: String) {
         context.dataStore.edit { preferences ->
             preferences[PreferencesKeys.ACCENT_COLOR] = color
+        }
+    }
+
+    suspend fun setNotificationSound(resourceName: String) {
+        context.dataStore.edit { preferences ->
+            preferences[PreferencesKeys.NOTIFICATION_SOUND] = resourceName
         }
     }
 }

@@ -142,7 +142,6 @@ fun HabitsScreen(
             .fillMaxSize()
             .background(tokens.background)
             .imePadding()
-            .verticalScroll(rememberScrollState())
     ) {
         if (selectionMode) {
             SelectionTopBar(
@@ -162,6 +161,12 @@ fun HabitsScreen(
                 onProfileClick = onNavigateToSettings
             )
         }
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+        ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -327,6 +332,7 @@ fun HabitsScreen(
             Spacer(modifier = Modifier.height(Spacing.sectionGap))
         }
         FloatingBarClearance()
+        }
     }
 
     if (showDeleteDialog) {
@@ -449,7 +455,7 @@ fun HabitDetailRow(
                 Spacer(modifier = Modifier.width(10.dp))
             }
             HabitIconChip(
-                colorAccent = habit.colorAccent,
+                iconName = habit.iconName,
                 icon = habitIcon(habit.iconName),
                 contentDescription = habit.name,
                 size = 52.dp,

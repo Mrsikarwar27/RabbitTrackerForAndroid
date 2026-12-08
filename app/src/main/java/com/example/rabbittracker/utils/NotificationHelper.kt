@@ -7,18 +7,28 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.media.AudioAttributes
 import android.os.Build
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import com.example.rabbittracker.MainActivity
 import com.example.rabbittracker.R
+import com.example.rabbittracker.data.UserPreferencesRepository
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
 
 object NotificationHelper {
-    const val CHANNEL_ID = "habit_reminders_v2"
     private const val CHANNEL_NAME = "Habit Reminders"
+
+    /** Reads the persisted selection at notification-build time; never cached. */
+    fun selectedSoundResourceName(context: Context): String = try {
+        runBlocking { UserPreferencesRepository(context).notificationSoundFlow.first() }
+    } catch (_: Exception) {
+        NotificationSounds.DEFAULT_RESOURCE_NAME
+    }
 
     fun parseReminderTime(time: String): Pair<Int, Int> {
         return try {
@@ -35,22 +45,37 @@ object NotificationHelper {
         }
     }
 
-    fun createChannel(context: Context) {
+    /**
+     * Creates (or reuses) the channel for [soundResourceName] and returns its id.
+     * The sound is part of the channel id because Android fixes a channel's sound
+     * at creation time, so switching sounds needs a distinct channel.
+     */
+    fun createChannel(context: Context, soundResourceName: String): String {
+        val sound = NotificationSounds.byResourceName(soundResourceName)
+        val channelId = NotificationSounds.channelIdFor(sound.resourceName)
         val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         val channel = NotificationChannel(
-            CHANNEL_ID,
+            channelId,
             CHANNEL_NAME,
             NotificationManager.IMPORTANCE_HIGH
         ).apply {
             description = "Daily habit tracker reminders"
             enableVibration(true)
+            setSound(
+                NotificationSounds.soundUri(context, sound),
+                AudioAttributes.Builder()
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                    .build()
+            )
         }
         notificationManager.createNotificationChannel(channel)
+        return channelId
     }
 
     @SuppressLint("MissingPermission")
     fun showReminderNotification(context: Context, title: String, message: String, notificationId: Int = 1001) {
-        createChannel(context)
+        val channelId = createChannel(context, selectedSoundResourceName(context))
         val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
         val tapIntent = Intent(context, MainActivity::class.java).apply {
@@ -63,7 +88,7 @@ object NotificationHelper {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val builder = NotificationCompat.Builder(context, CHANNEL_ID)
+        val builder = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(title)
             .setContentText(message)

@@ -183,14 +183,14 @@ fun RoundCheckbox(
 /** Rounded-square pastel chip holding a habit's existing icon. */
 @Composable
 fun HabitIconChip(
-    colorAccent: String,
+    iconName: String,
     icon: ImageVector,
     contentDescription: String,
     modifier: Modifier = Modifier,
     size: Dp = 52.dp,
     iconSize: Dp = 26.dp
 ) {
-    val tint = habitChipColors(colorAccent)
+    val tint = habitChipColors(iconName)
     Box(
         modifier = modifier
             .size(size)

@@ -129,23 +129,6 @@ val LocalRabbitColors = staticCompositionLocalOf { LightRabbitColors }
 
 fun rabbitColors(isDark: Boolean): RabbitColors = if (isDark) DarkRabbitColors else LightRabbitColors
 
-/** Maps a habit's stored colour family to the pastel chip palette. */
-fun habitTintFor(name: String, dark: Boolean): HabitChipColors {
-    val (bg, fg) = when (name) {
-        "peach" -> ChipPeachBg to ChipPeachFg
-        "light_blue" -> ChipBlueBg to ChipBlueFg
-        "mint" -> ChipGreenBg to ChipGreenFg
-        "grey" -> ChipPurpleBg to ChipPurpleFg
-        "brown" -> ChipAmberBg to ChipAmberFg
-        "tan" -> ChipAmberBg to ChipAmberFg
-        else -> ChipPeachBg to ChipPeachFg
-    }
-    return HabitChipColors(
-        background = if (dark) bg.copy(alpha = 0.18f) else bg,
-        content = fg
-    )
-}
-
 // ---------------------------------------------------------------------------
 // Legacy scheme values, still used to build the Material 3 ColorScheme.
 // ---------------------------------------------------------------------------

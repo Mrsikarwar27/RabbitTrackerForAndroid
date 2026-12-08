@@ -44,6 +44,7 @@ import com.example.rabbittracker.ui.components.PastelCard
 import com.example.rabbittracker.ui.components.floatingBarContentClearance
 import com.example.rabbittracker.ui.components.habitAccent
 import com.example.rabbittracker.ui.components.habitIcon
+import com.example.rabbittracker.ui.components.habitIconTint
 import com.example.rabbittracker.ui.theme.Spacing
 
 @Composable
@@ -169,14 +170,14 @@ fun RoutineRunScreen(
                         modifier = Modifier
                             .size(72.dp)
                             .clip(MaterialTheme.shapes.medium)
-                            .background(habitAccent(currentHabit.colorAccent))
+                            .background(habitAccent(currentHabit.iconName))
                             .padding(16.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = habitIcon(currentHabit.iconName),
                             contentDescription = currentHabit.name,
-                            tint = primaryColor,
+                            tint = habitIconTint(currentHabit.iconName),
                             modifier = Modifier.size(40.dp)
                         )
                     }
